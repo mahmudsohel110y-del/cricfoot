@@ -30,11 +30,31 @@ body.dark .selectBox,body.dark .searchBox,body.dark input{background:#333;color:
 </style>
 </head>
 <body>
-<div class="header"><h1>🏏⚽ CricScore</h1></div>
-<div id="cricket"></div>
-<div id="football" style="display:none"></div>
-<div id="news" style="display:none"></div>
+<body>
+<div class="header"><h1>🏏⚽ CricScore</h1><p>Live Cricket + Football</p><input style="width:90%;padding:10px;border-radius:20px;border:none;margin-top:8px" placeholder="🔍 Search player / team..." oninput="doSearch(this.value)"></div>
+<div class="tabs">
+<button onclick="showBox('cricketBox');loadCricket()">🏏 Cricket</button>
+<button onclick="showBox('footballBox');loadFootball()">⚽ Football</button>
+<button onclick="showBox('tableBox');showFootballTable()">📊 Table</button>
+<button onclick="showBox('rankBox');loadRankingCricket()">🏆 Ranking</button>
+<button onclick="showBox('playerBox');loadPlayers()">⭐ Players</button>
+<button onclick="showBox('newsBox');loadNews()">📰 News</button>
+<button onclick="showBox('pollBox');loadPoll()">📊 Poll</button>
+<button onclick="showBox('chatBox');loadChat()">💬 Chat</button>
+</div>
+<div id="lastUpdated" style="text-align:center;font-size:12px;color:#666;padding:5px"></div>
+<div id="cricketBox"></div>
+<div id="footballBox" style="display:none"></div>
+<div id="tableBox" style="display:none"></div>
+<div id="rankBox" style="display:none"><div id="rankInner"></div></div>
+<div id="playerBox" style="display:none"></div>
+<div id="newsBox" style="display:none"></div>
+<div id="footNewsBox" style="display:none"></div>
+<div id="pollBox" style="display:none"></div>
+<div id="chatBox" style="display:none"></div>
+<div id="modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:99"><div style="background:#fff;margin:20px;border-radius:12px;max-height:85%;overflow:auto"><div style="padding:12px;display:flex;justify-content:space-between"><b id="modalTitle"></b><button onclick="document.getElementById('modal').style.display='none'">✕</button></div><div id="modalBody"></div></div></div>
 <script>
+function showBox(id){['cricketBox','footballBox','tableBox','rankBox','playerBox','newsBox','footNewsBox','pollBox','chatBox'].forEach(x=>{let e=document.getElementById(x);if(e)e.style.display=x==id?'block':'none'});document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'))}<script>
 async function fetchWithRetry(url){
  for(let i=0;i<2;i++){ try{ let r=await fetch(url); if(r.ok) return await r.json(); }catch(e){ await new Promise(res=>setTimeout(res,800)); } }
  throw new Error('net fail');
