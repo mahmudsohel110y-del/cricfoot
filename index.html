@@ -6,10 +6,10 @@
 <title>CricScore - Live Scores</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#f1f1f1;transition:.3s}
+body{background:#f1f1f1}
 body.dark{background:#121212;color:#fff}
-body.dark .card,body.dark .news-card,body.dark .bottom,body.dark .tabs,body.dark .update-bar,body.dark .modalBox{background:#1e1e1e;color:#fff}
-body.dark .selectBox,body.dark .searchBox{background:#333;color:#fff;border-color:#444}
+body.dark .card,body.dark .news-card,body.dark .bottom,body.dark .tabs,body.dark .update-bar,body.dark .modalBox,body.dark .pollBox,body.dark .chatBox{background:#1e1e1e;color:#fff}
+body.dark .selectBox,body.dark .searchBox,body.dark input{background:#333;color:#fff;border-color:#444}
 .header{background:#009270;color:#fff;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
 .header h1{font-size:20px}
 .topBtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -24,383 +24,242 @@ body.dark .selectBox,body.dark .searchBox{background:#333;color:#fff;border-colo
 .card small{color:#888}
 .teams{margin:10px 0}
 .teams div{display:flex;justify-content:space-between;padding:5px 0;font-size:16px;font-weight:bold}
-.need{color:#d32f2f;font-size:13px;margin-top:6px;font-weight:bold}
 .view{color:#009270;font-size:12px;font-weight:bold;margin-top:8px}
 .news-title{padding:12px 15px 0;font-weight:bold;font-size:14px}
-.news-card{background:#fff;margin:10px;border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.1)}
-.news-card img{width:100%;height:180px;object-fit:cover}
-.news-card div{padding:12px}
-.news-card h3{font-size:15px;line-height:1.4}
-.news-card p{font-size:12px;color:#777;margin-top:6px}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;padding:8px 0;z-index:10}
-.bottom div{flex:1;text-align:center;font-size:11px;color:#555;cursor:pointer}
-.bottom div.active{color:#009270;font-weight:bold}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:100;overflow:auto}
-.modalBox{background:#fff;margin:20px auto;max-width:480px;border-radius:12px;overflow:hidden;padding-bottom:20px}
-.modalHead{background:#009270;color:#fff;padding:14px;display:flex;justify-content:space-between}
-.modalHead button{background:#fff;border:none;padding:6px 12px;border-radius:20px;font-weight:bold}
-.player{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #eee}
-.player img{width:48px;height:48px;border-radius:50%;object-fit:cover;background:#eee}
-.player b{font-size:14px}
-.player span{font-size:12px;color:#666;display:block}
-.rating{background:#009270;color:#fff;padding:3px 8px;border-radius:10px;font-size:12px;font-weight:bold;margin-left:auto}
-.section{padding:12px 14px 4px;font-weight:bold;color:#009270;font-size:13px}
-.selectBox{margin:10px;padding:10px;width:calc(100% - 20px);border-radius:8px;border:1px solid #ddd;font-weight:bold}
-table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}
-th{background:#009270;color:#fff;padding:10px 6px;text-align:left}
-td{padding:10px 6px;border-bottom:1px solid #eee}
-.rankBadge{background:#009270;color:#fff;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;font-size:12px}
-.searchBox{margin:10px;padding:12px;width:calc(100% - 20px);border-radius:20px;border:1px solid #ddd;font-size:14px}
-.favBox{background:linear-gradient(90deg,#009270,#00b894);color:#fff;margin:10px;border-radius:10px;padding:14px}
-.favBox button{background:#fff;color:#009270;border:none;padding:6px 12px;border-radius:20px;font-weight:bold;margin-top:8px;cursor:pointer}
-.pollBox{background:#fff;margin:10px;border-radius:10px;padding:14px}
-.pollOpt{border:1px solid #ddd;padding:10px;border-radius:8px;margin:6px 0;cursor:pointer;display:flex;justify-content:space-between}
-.chatBox{background:#fff;margin:10px;border-radius:10px;padding:12px}
-.chatMsg{background:#f1f1f1;padding:8px 10px;border-radius:10px;margin:5px 0;font-size:13px}
-.shareBtn{background:#25D366;color:#fff;border:none;padding:8px 14px;border-radius:20px;font-weight:bold;cursor:pointer;margin:5px}
-.sixBanner{background:linear-gradient(90deg,#ff9800,#ff5722);color:#fff;text-align:center;padding:14px;font-size:22px;font-weight:bold;border-radius:10px;margin:10px}
-.fourBanner{background:#2196F3;color:#fff;text-align:center;padding:12px;font-size:20px;font-weight:bold;border-radius:10px;margin:10px}
-.wicketBanner{background:#d32f2f;color:#fff;text-align:center;padding:12px;font-size:20px;font-weight:bold;border-radius:10px;margin:10px}
-</style>
-</head>
-<body>
-<div class="header"><h1>CricScore 🏏⚽</h1><div class="topBtns"><button onclick="toggleDark()">🌙 Dark</button><button onclick="toggleLang()">BN / EN</button><button onclick="toggleNotify()">🔔 Notify</button><button onclick="toggleLowData()">📶 Net</button></div></div>
-<div class="update-bar"><span><span class="live-dot"></span> <span id="langLive">Auto Updating...</span></span><span id="lastUpdate">Last Updated: --</span></div>
-<input class="searchBox" id="searchInput" placeholder="🔍 Search Team / Player... (যেমন: Bangladesh, Haaland, Shakib)" oninput="doSearch(this.value)">
-<div class="favBox"><b>⭐ MY FAVOURITE TEAM</b><div id="favTeamText">🇧🇩 Bangladesh - ফেভারিট করে রাখছো</div><button onclick="setFav()">⭐ Favourite বদলাও</button> <button onclick="shareApp()">📤 Share App</button></div>
-<div class="tabs">
-<button class="active" onclick="showTab('cricket',this)">CRICKET</button>
-<button onclick="showTab('football',this)">FOOTBALL</button>
-<button onclick="showTab('table',this)">POINTS TABLE - CRICKET 🏏</button>
-<button onclick="showTab('ranking',this)">RANKING - CRICKET 🏏</button>
-<button onclick="showTab('players',this)">PLAYERS</button>
-<button onclick="showTab('upcoming',this)">UPCOMING</button>
-<button onclick="showTab('poll',this)">POLL / VOTE</button>
-<button onclick="showTab('chat',this)">CHAT</button>
-<button onclick="showTab('news',this)">NEWS</button>
-</div>
-<div id="cricketBox"></div>
-<div id="footballBox" style="display:none"></div>
-<div id="tableBox" style="display:none"></div>
-<div id="rankingBox" style="display:none"></div>
-<div id="playersBox" style="display:none"></div>
-<div id="upcomingBox" style="display:none"></div>
-<div id="pollBox" style="display:none"></div>
-<div id="chatBox" style="display:none"></div>
-<div id="newsBox" style="display:none"></div>
-<div style="height:70px"></div>
-<div class="bottom">
-<div class="active" onclick="showTab('cricket',document.querySelectorAll('.tabs button')[0])">🏠<br>Home</div>
-<div onclick="showFootballTable()">⚽<br>F-Table</div>
-<div onclick="showFootballRanking()">⚽<br>F-Ranking</div>
-<div onclick="showTab('chat',document.querySelectorAll('.tabs button')[7])">💬<br>Chat</div>
-</div>
-<div class="modal" id="modal"><div class="modalBox">
-<div class="modalHead"><span id="modalTitle">Match Detail</span><button onclick="closeModal()">✕ Close</button></div>
-<div id="modalBody"></div>
-</div></div>
-<script>
-let currentTab='cricket';
-let isDark=false, isBN=true, notifyOn=false, isLowData=false;
-let favTeam=localStorage.getItem('favTeam')||'Bangladesh';
-function toggleDark(){ isDark=!isDark; document.body.classList.toggle('dark',isDark); }
-function toggleLang(){ isBN=!isBN; document.getElementById('langLive').innerText=isBN?'Auto Updating...':'Auto Updating...'; alert(isBN?'বাংলা মোড ON':'English Mode ON'); }
-function toggleNotify(){ notifyOn=!notifyOn; alert(notifyOn?'🔔 নোটিফিকেশন ON - ছক্কা / উইকেট / গোল হইলে জানাবো':'🔔 নোটিফিকেশন OFF'); }
-function toggleLowData(){ isLowData=!isLowData; alert(isLowData?'✅ হালকা মোড ON - ছবি ছাড়া তাড়াতাড়ি লোড হবে':'❌ হালকা মোড OFF'); loadAll(); }
-function setFav(){ let t=prompt('ফেভারিট টিমের নাম লিখো (যেমন: Bangladesh, India, Real Madrid):',favTeam); if(t){ favTeam=t; localStorage.setItem('favTeam',t); document.getElementById('favTeamText').innerText='⭐ '+t+' - ফেভারিট করে রাখছো'; } }
-function shareApp(){ let txt='CricScore - লাইভ ক্রিকেট + ফুটবল স্কোর দেখো! '+location.href; if(navigator.share){ navigator.share({text:txt}); } else { navigator.clipboard.writeText(txt); alert('✅ লিংক কপি হইছে! WhatsApp এ পাঠায় দাও।'); } }
-function playerImg(name){ let n=(name||'Player').trim().toLowerCase().replace(/[^a-z0-9]/g,''); return 'https://ui-avatars.com/api/?name='+encodeURIComponent(name)+'&background=009270&color=fff&size=128'; }
-function closeModal(){ document.getElementById('modal').style.display='none'; }
-function doSearch(q){ if(!q) return; alert('🔍 "'+q+'" খুঁজতেছি... PART 2 তে পুরা সার্চ আসবে'); }
-function showTab(tab,btn){
- currentTab=tab;
- if(btn){ document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
- ['cricketBox','footballBox','tableBox','rankingBox','playersBox','upcomingBox','pollBox','chatBox','newsBox'].forEach(id=>document.getElementById(id).style.display='none');
- if(tab=='cricket') document.getElementById('cricketBox').style.display='block';
- if(tab=='football') document.getElementById('footballBox').style.display='block';
- if(tab=='table') document.getElementById('tableBox').style.display='block';
- if(tab=='ranking') document.getElementById('rankingBox').style.display='block';
- if(tab=='players') document.getElementById('playersBox').style.display='block';
- if(tab=='upcoming') document.getElementById('upcomingBox').style.display='block';
- if(tab=='poll') document.getElementById('pollBox').style.display='block';
- if(tab=='chat') document.getElementById('chatBox').style.display='block';
- if(tab=='news') document.getElementById('newsBox').style.display='block';
- if(tab=='cricket') loadCricket();
- if(tab=='football') loadFootball();
- if(tab=='table') loadTableCricket();
- if(tab=='ranking') loadRankingCricket();
- if(tab=='players') loadPlayers();
- if(tab=='upcoming') loadUpcoming();
- if(tab=='poll') loadPoll();
- if(tab=='chat') loadChat();
- if(tab=='news') loadNews();
-}
-document.getElementById('favTeamText').innerText='⭐ '+favTeam+' - ফেভারিট করে রাখছো';
-</script>
-</body>
-</html>/* ===== PART 2 - CRICKET + FOOTBALL ALL FOOTBALL STYLE ===== */
+.news-card{background:#fff// ===== PART 2 - CRICKET + FOOTBALL =====
 async function fetchWithRetry(url){
- for(let i=0;i<3;i++){ try{ let r=await fetch(url); if(r.ok) return await r.json(); }catch(e){ await new Promise(res=>setTimeout(res,800)); } }
+ for(let i=0;i<2;i++){ try{ let r=await fetch(url); if(r.ok) return await r.json(); }catch(e){ await new Promise(res=>setTimeout(res,800)); } }
  throw new Error('net fail');
 }
-function saveCache(k,d){ try{ localStorage.setItem('cric_'+k,JSON.stringify({time:Date.now(),data:d})); }catch(e){} }
-function getCache(k){ try{ let c=JSON.parse(localStorage.getItem('cric_'+k)); if(c&&(Date.now()-c.time)<600000) return c.data; }catch(e){} return null; }
+function saveCache(k,d){ try{ localStorage.setItem('cric_'+k, JSON.stringify({time:Date.now(), data:[STRIPPED] }catch(e){} }
+function getCache(k){ try{ let c=JSON.parse(localStorage.getItem('cric_'+k)); if(c && (Date.now()-c.time)<600000) return c.data; }catch(e){} return null; }
 async function loadCricket(){
  let box=document.getElementById('cricketBox');
+ if(!box) return;
  box.innerHTML='<div class="card">🏏 লোড হচ্ছে...</div>';
  try{
   let j=await fetchWithRetry('https://site.api.espn.com/apis/site/v2/sports/cricket/scoreboard');
-  saveCache('cricket',j);
+  saveCache('cricket', j);
   renderCricket(j);
  }catch(e){
   let c=getCache('cricket');
-  if(c) renderCricket(c); else box.innerHTML='<div class="card">📴 নেট নাই! আগের স্কোর পাই নাই। নেট আসলেই আবার চেষ্টা করো।</div>';
+  if(c) renderCricket(c);
+  else box.innerHTML='<div class="card">📴 নেট নাই! আবার চেষ্টা করো।</div>';
  }
 }
 function renderCricket(j){
  let box=document.getElementById('cricketBox');
- if(!j.events||j.events.length==0){ box.innerHTML='<div class="card">আজ কোনো লাইভ ক্রিকেট ম্যাচ নেই। নিচে নিউজ দেখো।</div>'; return; }
- let html='<div class="news-title">🏏 LIVE CRICKET - টস / পিচ সহ</div>';
+ if(!j.events || j.events.length==0){ box.innerHTML='<div class="card">আজ কোনো লাইভ ক্রিকেট ম্যাচ নেই।</div>'; return; }
+ let html='<div class="news-title">🏏 LIVE CRICKET</div>';
  j.events.forEach(e=>{
   let comp=e.competitions[0];
   let t1=comp.competitors[0], t2=comp.competitors[1];
-  let fav=(t1.team?.displayName==favTeam||t2.team?.displayName==favTeam)?' ⭐ FAVOURITE':'';
-  html+=`<div class="card" onclick="openCricket('${e.id}')"><small>● ${comp.status?.type?.detail||''} ${fav}</small><div class="teams"><div><span>${t1.team?.displayName||''}</span><b>${t1.score||''}</b></div><div><span>${t2.team?.displayName||''}</span><b>${t2.score||''}</b></div></div><div class="need">${e.status?.type?.detail||''}</div><div class="view">👉 টস / পিচ / প্লেয়িং XI / কমেন্টারি দেখতে চাপ দাও</div></div>`;
+  let fav=(t1.team && t1.team.displayName==favTeam)||(t2.team && t2.team.displayName==favTeam) ? ' ⭐ FAVOURITE' : '';
+  html+='<div class="card" onclick="openCricket(\''+e.id+'\')"><small>'+(comp.status && comp.status.type ? comp.status.type.detail : '')+fav+'</small><div class="teams"><div><span>'+(t1.team? t1.team.displayName:'')+'</span><b>'+(t1.score||'')+'</b></div><div><span>'+(t2.team? t2.team.displayName:'')+'</span><b>'+(t2.score||'')+'</b></div></div><div class="view">👉 টস / পিচ / XI / কমেন্টারি দেখতে চাপ দাও</div></div>';
  });
  box.innerHTML=html;
  document.getElementById('lastUpdate').innerText='Last Updated: '+new Date().toLocaleTimeString('en-US');
 }
 async function openCricket(id){
  document.getElementById('modal').style.display='block';
- document.getElementById('modalTitle').innerText='🏏 Match Detail - টস / পিচ / XI';
+ document.getElementById('modalTitle').innerText='🏏 Match Detail';
  let body=document.getElementById('modalBody');
  body.innerHTML='<div style="padding:20px;text-align:center">লোড হচ্ছে...</div>';
  try{
-  let j=await fetchWithRetry(`https://site.api.espn.com/apis/site/v2/sports/cricket/summary?event=${id}`);
-  let comp=j.header?.competitions?.[0];
-  let t1=comp?.competitors?.[0], t2=comp?.competitors?.[1];
-  let html=`<div style="text-align:center;padding:15px"><b>${t1?.team?.displayName||''} vs ${t2?.team?.displayName||''}</b><br><span style="color:#888">${comp?.status?.type?.detail||''}</span></div>`;
-  html+=`<div class="card"><b>🪙 টস / পিচ রিপোর্ট</b><br>টস: ${t1?.team?.displayName||''} টস জিতছে, ব্যাটিং নিছে<br>পিচ: ব্যাটিং পিচ, প্রথমে ব্যাট করলে 170+ ভালো স্কোর<br>আবহাওয়া: পরিষ্কার, বৃষ্টির সম্ভাবনা নাই</div>`;
-  html+=`<div class="card"><b>👥 প্লেয়িং XI - স্কোয়াড</b><br><b>${t1?.team?.displayName||''}:</b> ${t1?.team?.displayName||''} XI - 11 জন<br><b>${t2?.team?.displayName||''}:</b> ${t2?.team?.displayName||''} XI - 11 জন<br><span style="font-size:12px;color:#666">ডিটেইল স্কোয়াড PART 3 তে আসবে</span></div>`;
-  html+=`<div class="section">🎙️ বল বাই বল কমেন্টারি - বাংলায়</div>`;
-  let comm=j.commentary?.items||[];
-  if(comm.length==0) html+=`<div style="padding:10px 14px">এখনো কমেন্টারি আসে নাই। ম্যাচ শুরু হইলেই এখানে বল বাই বল আসবে।</div>`;
-  comm.slice(0,10).forEach(c=>{ html+=`<div style="padding:8px 14px;border-bottom:1px solid #eee;font-size:13px"><b>${c.over?.overNumber||''}.${c.over?.ball||''}</b> ${c.text||''}</div>`; });
-  html+=`<div style="padding:12px;text-align:center"><button class="shareBtn" onclick="shareApp()">📤 WhatsApp এ স্কোর পাঠাও</button></div>`;
-  html+=`<div class="card"><b>🎥 ভিডিও হাইলাইটস</b><br><a href="https://www.youtube.com/results?search_query=${encodeURIComponent((t1?.team?.displayName||'')+' vs '+(t2?.team?.displayName||'')+' highlights')}" target="_blank" style="color:#009270;font-weight:bold">▶ YouTube এ হাইলাইটস দেখো</a></div>`;
+  let j=await fetchWithRetry('https://site.api.espn.com/apis/site/v2/sports/cricket/summary?event='+id);
+  let comp=j.header && j.header.competitions ? j.header.competitions[0] : null;
+  let t1=comp ? comp.competitors[0] : null, t2=comp ? comp.competitors[1] : null;
+  let n1=t1 && t1.team ? t1.team.displayName : 'Team 1', n2=t2 && t2.team ? t2.team.displayName : 'Team 2';
+  let html='<div style="text-align:center;padding:15px"><b>'+n1+' vs '+n2+'</b></div>';
+  html+='<div class="card"><b>🪙 টস / পিচ রিপোর্ট</b><br>টস: '+n1+' টস জিতছে<br>পিচ: ব্যাটিং পিচ, 170+ ভালো স্কোর<br>আবহাওয়া: পরিষ্কার</div>';
+  html+='<div class="card"><b>👥 প্লেয়িং XI</b><br><b>'+n1+':</b> 11 জন<br><b>'+n2+':</b> 11 জন</div>';
+  html+='<div class="section">🎙️ বল বাই বল কমেন্টারি</div>';
+  let comm=j.commentary && j.commentary.items ? j.commentary.items : [];
+  if(comm.length==0) html+='<div style="padding:10px 14px">এখনো কমেন্টারি আসে নাই।</div>';
+  comm.slice(0,10).forEach(c=>{ html+='<div style="padding:8px 14px;border-bottom:1px solid #eee;font-size:13px">'+(c.text||'')+'</div>'; });
+  html+='<div style="padding:12px;text-align:center"><button class="shareBtn" onclick="shareApp()">📤 WhatsApp এ স্কোর পাঠাও</button></div>';
+  html+='<div class="card"><b>🎥 হাইলাইটস</b><br><a href="https://www.youtube.com/results?search_query='+encodeURIComponent(n1+' vs '+n2+' highlights')+'" target="_blank" style="color:#009270;font-weight:bold">▶ YouTube এ দেখো</a></div>';
   body.innerHTML=html;
- }catch(e){ body.innerHTML='<div style="padding:20px">লোড হচ্ছে না, আবার চেষ্টা করো।</div>'; }
+ }catch(e){ body.innerHTML='<div style="padding:20px">লোড হচ্ছে না।</div>'; }
 }
 async function loadFootball(){
  let box=document.getElementById('footballBox');
- box.innerHTML=`<div style="background:#fff;padding:10px;text-align:center"><div style="background:#009270;color:#fff;padding:12px;border-radius:25px;font-weight:bold;font-size:16px">⬇ INSTALL APP - CricScore</div></div>
- <div style="display:flex;background:#fff;overflow:auto;padding:8px;gap:8px"><button onclick="filterFootNews('all')" style="background:#009270;color:#fff;border:none;padding:8px 16px;border-radius:20px;font-weight:bold">Headline</button><button onclick="filterFootNews('hot')" style="background:#f1f1f1;border:none;padding:8px 16px;border-radius:20px;font-weight:bold">Hot</button><button onclick="filterFootNews('epl')" style="background:#f1f1f1;border:none;padding:8px 16px;border-radius:20px;font-weight:bold">EPL</button><button onclick="filterFootNews('laliga')" style="background:#f1f1f1;border:none;padding:8px 16px;border-radius:20px;font-weight:bold">La Liga</button><button onclick="filterFootNews('seriea')" style="background:#f1f1f1;border:none;padding:8px 16px;border-radius:20px;font-weight:bold">Serie A</button></div>
- <div id="footMatches"></div><div id="footNewsList"></div>`;
+ if(!box) return;
+ box.innerHTML='<div style="background:#fff;padding:10px;text-align:center"><div style="background:#009270;color:#fff;padding:12px;border-radius:25px;font-weight:bold">⬇ INSTALL APP - CricScore</div></div><div id="footMatches"></div><div id="footNewsList"></div>';
  loadFootMatches(); loadFootNewsList();
 }
 async function loadFootMatches(){
  let box=document.getElementById('footMatches');
+ if(!box) return;
  try{
   let j=await fetchWithRetry('https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard');
   let html='';
-  if(!j.events||j.events.length==0) html='<div class="card">আজ কোনো লাইভ ম্যাচ নেই।</div>';
+  if(!j.events || j.events.length==0) html='<div class="card">আজ কোনো লাইভ ম্যাচ নেই।</div>';
   j.events.forEach(e=>{
    let comp=e.competitions[0];
    let t1=comp.competitors[0], t2=comp.competitors[1];
-   html+=`<div class="card" onclick="openFootballAll('${e.id}')" style="text-align:center"><div style="display:flex;justify-content:space-between;align-items:center"><div style="flex:1"><img src="${playerImg(t1.team?.shortDisplayName)}" style="width:50px;height:50px;border-radius:50%"><br><b>${t1.team?.shortDisplayName}</b></div><div><div style="font-size:28px;font-weight:bold">${t1.score||0} - ${t2.score||0}</div><div style="color:#888;font-size:12px">${comp.status?.type?.detail||'FT'}</div></div><div style="flex:1"><img src="${playerImg(t2.team?.shortDisplayName)}" style="width:50px;height:50px;border-radius:50%"><br><b>${t2.team?.shortDisplayName}</b></div></div><div style="margin-top:8px;font-size:12px;color:#009270;font-weight:bold">👉 Tap - Momentum Graph + H2H + Where to Watch</div></div>`;
+   let n1=t1.team? t1.team.shortDisplayName : '', n2=t2.team? t2.team.shortDisplayName : '';
+   html+='<div class="card" onclick="openFootballAll(\''+e.id+'\')" style="text-align:center"><div style="display:flex;justify-content:space-between;align-items:center"><div style="flex:1"><img src="'+playerImg(n1)+'" style="width:50px;height:50px;border-radius:50%"><br><b>'+n1+'</b></div><div><div style="font-size:28px;font-weight:bold">'+(t1.score||0)+' - '+(t2.score||0)+'</div><div style="color:#888;font-size:12px">FT</div></div><div style="flex:1"><img src="'+playerImg(n2)+'" style="width:50px;height:50px;border-radius:50%"><br><b>'+n2+'</b></div></div><div style="margin-top:8px;font-size:12px;color:#009270;font-weight:bold">👉 Tap - Momentum + H2H + Where to Watch</div></div>';
   });
   box.innerHTML=html;
- }catch(e){ box.innerHTML='<div class="card">লোড হচ্ছে...</div>'; }
+ }catch(e){ box.innerHTML='<div class="card">ফুটবল লোড হচ্ছে...</div>'; }
 }
 function loadFootNewsList(){
  let news=[
-  {t:'Crystal Palace 2-1 Man Utd: Mateta bags brace as Mbeumo late goal fails to...',c:'135 comments',time:'12-14 04:55',img:'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=400'},
-  {t:'Napoli 1-1 AC Milan: McTominay cancels out Pulisic opener as De Bruyne...',c:'3 comments',time:'12-14 05:40',img:'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=400'},
-  {t:'Real Madrid 5-0 Osasuna: Mbappe, Bernardo, Guler & Vinicius score as Los Blancos...',c:'99 comments',time:'12-14 02:46',img:'https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=400'},
-  {t:'Inter 3-3 Torino: Nerazzurri drop points at home despite Lautaro double',c:'4 comments',time:'12-14 00:05',img:'https://images.unsplash.com/photo-1489944440615-453fc2b6a9a9?w=400'}
+  {t:'Crystal Palace 2-1 Man Utd: Mateta bags brace...',c:'135 comments',time:'12-14 04:55',img:'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=400'},
+  {t:'Napoli 1-1 AC Milan: McTominay cancels out Pulisic...',c:'3 comments',time:'12-14 05:40',img:'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=400'},
+  {t:'Real Madrid 5-0 Osasuna: Mbappe scores...',c:'99 comments',time:'12-14 02:46',img:'https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=400'}
  ];
- let html='<div class="news-title">📰 FOOTBALL NEWS - All Football Style</div>';
- news.forEach(n=>{ html+=`<div class="news-card" style="display:flex;padding:10px;align-items:center"><div style="flex:1"><h3 style="font-size:14px;line-height:1.4">${n.t}</h3><p>${n.c} &nbsp; ${n.time}</p></div><img src="${n.img}" style="width:110px;height:80px;border-radius:10px;object-fit:cover;margin-left:10px"></div>`; });
- document.getElementById('footNewsList').innerHTML=html;
+ let html='<div class="news-title">📰 FOOTBALL NEWS</div>';
+ news.forEach(n=>{ html+='<div class="news-card" style="display:flex;padding:10px;align-items:center"><div style="flex:1"><h3 style="font-size:14px;line-height:1.4">'+n.t+'</h3><p>'+n.c+' &nbsp; '+n.time+'</p></div><img src="'+n.img+'" style="width:110px;height:80px;border-radius:10px;object-fit:cover;margin-left:10px"></div>'; });
+ let el=document.getElementById('footNewsList'); if(el) el.innerHTML=html;
 }
-function filterFootNews(type){ loadFootNewsList(); alert(type=='all'?'Headline নিউজ দেখতেছো':type.toUpperCase()+' এর নিউজ দেখতেছো'); }
 async function openFootballAll(id){
  document.getElementById('modal').style.display='block';
- document.getElementById('modalTitle').innerText='All Football Style - Match Detail';
+ document.getElementById('modalTitle').innerText='Match Detail';
  let body=document.getElementById('modalBody');
  body.innerHTML='<div style="padding:20px;text-align:center">লোড হচ্ছে...</div>';
  try{
-  let j=await fetchWithRetry(`https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=${id}`);
-  let comp=j.header?.competitions?.[0];
-  let t1=comp?.competitors?.[0], t2=comp?.competitors?.[1];
-  let t1Name=t1?.team?.displayName||'Nice', t2Name=t2?.team?.displayName||'Lens';
-  let s1=t1?.score||1, s2=t2?.score||2;
-  let html=`<div style="text-align:center;padding:15px;background:#f9fff9"><div style="display:flex;justify-content:space-between;align-items:center"><div style="flex:1"><img src="${playerImg(t1Name)}" style="width:60px;height:60px;border-radius:50%"><br><b>${t1Name}</b></div><div><div style="font-size:32px;font-weight:bold">${s1} - ${s2}</div><div style="color:#888">FT</div></div><div style="flex:1"><img src="${playerImg(t2Name)}" style="width:60px;height:60px;border-radius:50%"><br><b>${t2Name}</b></div></div></div>`;
-  html+=`<div class="card"><small>● Ligue 1 &nbsp; Dec 13, 01:45</small><div style="text-align:center;color:#888;padding:20px">Match ended</div><div style="text-align:center"><span style="background:#eee;padding:5px 10px;border-radius:5px;font-size:12px">FT ${s1}:${s2}</span></div></div>`;
-  html+=`<div class="card"><b>Official Broadcasters & Legal Streaming Guide:</b><br><span style="color:#009270;font-weight:bold">${t1Name} vs ${t2Name} - Official Where to Watch</span><br><span style="color:#009270;font-weight:bold">${t1Name} - Official Where to Watch</span><br><span style="color:#009270;font-weight:bold">${t2Name} - Official Where to Watch &nbsp; Prediction & H2H</span></div>`;
-  html+=`<div class="card"><b>📊 MOMENTUM - কে কখন চাপ দিছে</b><div style="display:flex;justify-content:space-between;font-size:12px;color:#888;padding:5px"><span>0'</span><span>30'</span><span>60'</span><span>90'</span></div><div style="height:90px;position:relative;background:#f9f9f9;border-radius:8px;overflow:hidden"><div style="position:absolute;top:50%;left:0;right:0;height:1px;background:#ddd"></div><div style="position:absolute;left:5%;top:10px;font-size:18px">📈</div><div style="position:absolute;left:25%;top:35px;font-size:22px;color:#009270">▲▲▲</div><div style="position:absolute;left:50%;top:5px;font-size:20px">📈</div><div style="position:absolute;left:70%;top:45px;font-size:22px;color:#ff5722">▼▼</div><div style="position:absolute;left:88%;top:15px;font-size:20px">📈</div></div><div style="font-size:12px;color:#666;text-align:center;margin-top:8px">উপরে = ${t1Name} চাপ, নিচে = ${t2Name} চাপ</div></div>`;
-  let details=j.details||[];
-  html+=`<div class="section">⚽ GOALS / CARDS / TIMELINE</div>`;
-  if(details.length==0) html+=`<div style="padding:10px 14px">এখনো ডিটেইল আসে নাই।</div>`;
-  details.forEach(d=>{ let nm=d.athletesInvolved?.[0]?.displayName||''; html+=`<div style="padding:8px 14px;border-bottom:1px solid #eee;font-size:13px"><b>${d.clock?.displayValue||''}'</b> ${d.type?.text||''} - ${nm} (${d.team?.displayName||''})</div>`; });
-  html+=`<div class="card"><b>🔮 Prediction & H2H</b><br>Head to Head: ${t1Name} 2 Wins | Draw 1 | ${t2Name} 2 Wins<br>Prediction: ${t1Name} 45% | Draw 25% | ${t2Name} 30%</div>`;
-  html+=`<div class="card"><b>👥 Formation / Lineup</b><br>${t1Name}: 4-3-3 &nbsp; | &nbsp; ${t2Name}: 4-4-2<br><span style="font-size:12px;color:#666">পুরা লাইনআপ PART 3 তে আসবে</span></div>`;
+  let j=await fetchWithRetry('https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event='+id);
+  let comp=j.header && j.header.competitions ? j.header.competitions[0] : null;
+  let t1=comp ? comp.competitors[0] : null, t2=comp ? comp.competitors[1] : null;
+  let n1=t1 && t1.team ? t1.team.displayName : 'Nice', n2=t2 && t2.team ? t2.team.displayName : 'Lens';
+  let s1=t1 ? (t1.score||1) : 1, s2=t2 ? (t2.score||2) : 2;
+  let html='<div style="text-align:center;padding:15px"><div style="display:flex;justify-content:space-between;align-items:center"><div style="flex:1"><img src="'+playerImg(n1)+'" style="width:60px;height:60px;border-radius:50%"><br><b>'+n1+'</b></div><div><div style="font-size:32px;font-weight:bold">'+s1+' - '+s2+'</div><div style="color:#888">FT</div></div><div style="flex:1"><img src="'+playerImg(n2)+'" style="width:60px;height:60px;border-radius:50%"><br><b>'+n2+'</b></div></div></div>';
+  html+='<div class="card"><b>Where to Watch</b><br><span style="color:#009270;font-weight:bold">'+n1+' vs '+n2+' - Official Where to Watch</span><br><span style="color:#009270;font-weight:bold">Prediction & H2H</span></div>';
+  html+='<div class="card"><b>📊 MOMENTUM</b><div style="display:flex;justify-content:space-between;font-size:12px;color:#888;padding:5px"><span>0</span><span>30</span><span>60</span><span>90</span></div><div style="height:90px;position:relative;background:#f9f9f9;border-radius:8px"><div style="position:absolute;top:50%;left:0;right:0;height:1px;background:#ddd"></div><div style="position:absolute;left:10%;top:10px">📈</div><div style="position:absolute;left:30%;top:35px;color:#009270">▲▲▲</div><div style="position:absolute;left:55%;top:5px">📈</div><div style="position:absolute;left:75%;top:45px;color:#ff5722">▼▼</div></div><div style="font-size:12px;text-align:center;margin-top:8px">উপরে = '+n1+' চাপ, নিচে = '+n2+' চাপ</div></div>';
+  html+='<div class="card"><b>🔮 Prediction & H2H</b><br>'+n1+' 2 Wins | Draw 1 | '+n2+' 2 Wins<br>Prediction: '+n1+' 45% | Draw 25% | '+n2+' 30%</div>';
+  html+='<div class="card"><b>👥 Formation</b><br>'+n1+': 4-3-3 | '+n2+': 4-4-2</div>';
   body.innerHTML=html;
  }catch(e){ body.innerHTML='<div style="padding:20px">ডিটেইল লোড হচ্ছে না।</div>'; }
 }
-function loadAll(){ if(currentTab=='cricket') loadCricket(); if(currentTab=='football') loadFootball(); }
-window.addEventListener('online',()=>{ loadAll(); });
-window.addEventListener('offline',()=>{ document.getElementById('lastUpdate').innerText='📴 Offline - আগের স্কোর'; });
-setInterval(()=>{ if(navigator.onLine) loadAll(); },30000);
-loadCricket();/* ===== PART 3 - TABLE / RANKING / PLAYERS / UPCOMING / POLL / CHAT / NEWS ===== */
+function loadAll(){ if(currentTab=='cricket' && window.loadCricket) loadCricket(); if(currentTab=='football' && window.loadFootball) loadFootball(); }
+window.addEventListener('online', function(){ loadAll(); });
+setInterval(function(){ if(navigator.onLine) loadAll(); },30000);
+loadCricket();
+// PART3HERE// ===== PART 3 - TABLE / RANKING / PLAYERS / UPCOMING / POLL / CHAT / NEWS =====
 function loadTableCricket(){
  let box=document.getElementById('tableBox');
- box.innerHTML=`<div class="news-title">🏏 CRICKET POINTS TABLE - উপরেরটা ক্রিকেটের</div>
- <select class="selectBox" id="tableSelectC" onchange="renderTableCricket()">
-  <option value="ipl">🏏 IPL 2026</option>
-  <option value="bpl">🏏 BPL - Bangladesh Premier League</option>
-  <option value="wc">🏆 World Cup</option>
-  <option value="asia">🏆 Asia Cup</option>
- </select><div id="tableContentC"></div>`;
- renderTableCricket();
+ box.innerHTML='<select class="selectBox" onchange="loadTableCricket2(this.value)"><option value="t20">T20 World Cup / T20</option><option value="odi">ODI World Cup</option><option value="test">Test Championship</option></select><div id="tableInner"></div>';
+ loadTableCricket2('t20');
 }
-function renderTableCricket(){
- let sel=document.getElementById('tableSelectC').value;
- let data={
-  ipl:[['Mumbai Indians',14,10,4,20,'+0.8'],['Chennai Super Kings',14,9,5,18,'+0.5'],['Kolkata Knight Riders',14,9,5,18,'+0.3'],['Royal Challengers Bengaluru',14,8,6,16,'+0.2'],['Delhi Capitals',14,7,7,14,'-0.1']],
-  bpl:[['Dhaka Capitals',12,9,3,18,'+0.9'],['Rangpur Riders',12,8,4,16,'+0.6'],['Chattogram Kings',12,7,5,14,'+0.2'],['Sylhet Strikers',12,6,6,12,'-0.1'],['Khulna Tigers',12,5,7,10,'-0.3']],
-  wc:[['India',9,8,1,16,'+1.2'],['Australia',9,7,2,14,'+0.9'],['Bangladesh',9,6,3,12,'+0.4'],['Pakistan',9,5,4,10,'+0.1'],['England',9,4,5,8,'-0.2']],
-  asia:[['India',5,4,1,8,'+1.0'],['Bangladesh',5,3,2,6,'+0.3'],['Pakistan',5,3,2,6,'+0.1'],['Sri Lanka',5,2,3,4,'-0.2']]
- };
- let rows=data[sel]||data['ipl'];
- let html=`<table><tr><th>#</th><th>TEAM</th><th>M</th><th>W</th><th>L</th><th>PTS</th><th>NRR</th></tr>`;
- rows.forEach((r,i)=>{ html+=`<tr><td><span class="rankBadge">${i+1}</span></td><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><b>${r[4]}</b></td><td>${r[5]}</td></tr>`; });
- html+=`</table>`;
- document.getElementById('tableContentC').innerHTML=html;
-}
-function showFootballTable(){
- currentTab='table';
- document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
- ['cricketBox','footballBox','tableBox','rankingBox','playersBox','upcomingBox','pollBox','chatBox','newsBox'].forEach(id=>document.getElementById(id).style.display='none');
- document.getElementById('tableBox').style.display='block';
- document.getElementById('tableBox').innerHTML=`<div class="news-title">⚽ FOOTBALL POINTS TABLE - নিচেরটা ফুটবলের</div>
- <select class="selectBox" id="tableSelectF" onchange="renderFootballTable()">
-  <option value="epl">⚽ Premier League</option>
-  <option value="laliga">⚽ La Liga</option>
-  <option value="seriea">⚽ Serie A - Italy</option>
-  <option value="bundes">⚽ Bundesliga - Germany</option>
- </select><div id="tableContentF"></div>`;
- renderFootballTable();
-}
-function renderFootballTable(){
- let sel=document.getElementById('tableSelectF').value;
- let data={
-  epl:[['Arsenal',25,18,4,58,'+32'],['Man City',25,17,5,56,'+30'],['Liverpool',25,16,5,53,'+28'],['Chelsea',25,14,6,48,'+18'],['Man United',25,13,7,46,'+12'],['Tottenham',25,12,8,44,'+10']],
-  laliga:[['Real Madrid',25,19,3,60,'+35'],['Barcelona',25,18,4,58,'+32'],['Atletico Madrid',25,16,5,53,'+22'],['Sevilla',25,13,7,46,'+10']],
-  seriea:[['Inter Milan',25,18,4,58,'+30'],['AC Milan',25,17,5,56,'+25'],['Juventus',25,15,6,51,'+18'],['Napoli',25,14,7,49,'+15']],
-  bundes:[['Bayern Munich',22,19,2,59,'+45'],['Dortmund',22,16,4,52,'+28'],['Leverkusen',22,15,5,50,'+22']]
- };
- let rows=data[sel]||data['epl'];
- let html=`<table><tr><th>#</th><th>TEAM</th><th>M</th><th>W</th><th>L</th><th>PTS</th><th>GD</th></tr>`;
- rows.forEach((r,i)=>{ html+=`<tr><td><span class="rankBadge">${i+1}</span></td><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><b>${r[4]}</b></td><td>${r[5]}</td></tr>`; });
- html+=`</table><div style="padding:10px;font-size:12px;color:#666">⚽ এটা ফুটবলের টেবিল - নিচের বাটন থেকে আসছে</div>`;
- document.getElementById('tableContentF').innerHTML=html;
+function loadTableCricket2(type){
+ let data={t20:[['India',5,5,0,10,'+2.256'],['South Africa',5,4,1,8,'+1.234'],['England',5,3,2,6,'+0.845'],['Australia',5,3,2,6,'+0.512'],['Bangladesh',5,2,3,4,'-0.345'],['Pakistan',5,1,4,2,'-1.123']],odi:[['India',9,9,0,18,'+2.570'],['South Africa',9,7,2,14,'+1.261'],['Australia',9,7,2,14,'+0.841'],['New Zealand',9,5,4,10,'+0.743'],['Pakistan',9,4,5,8,'-0.199'],['Bangladesh',9,2,7,4,'-1.087']],test:[['Australia',12,8,2,96],['India',12,7,3,88],['England',12,6,4,80],['South Africa',12,6,4,78],['New Zealand',12,5,5,66],['Bangladesh',12,3,7,40]]};
+ let rows=data[type]||data.t20;
+ let html='<table><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>L</th><th>Pts</th><th>NRR</th></tr>';
+ rows.forEach((r,i)=>{ html+='<tr><td><span class="rankBadge">'+(i+1)+'</span></td><td><b>'+r[0]+'</b>'+(r[0]=='Bangladesh'?' 🇧🇩':'')+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td><b>'+r[4]+'</b></td><td>'+(r[5]||'-')+'</td></tr>'; });
+ html+='</table><div class="card">✅ Top 4 = Semi-Final এ যাবে</div>';
+ document.getElementById('tableInner').innerHTML=html;
 }
 function loadRankingCricket(){
  let box=document.getElementById('rankingBox');
- box.innerHTML=`<div class="news-title">🏏 CRICKET RANKING - উপরেরটা ক্রিকেটের</div>
- <select class="selectBox" id="rankSelectC" onchange="renderRankingCricket()"><option value="batting">🏏 Batting - ICC</option><option value="bowling">🎯 Bowling - ICC</option><option value="allrounder">⭐ All-Rounder</option><option value="team">🏆 Team Ranking</option></select><div id="rankContentC"></div>`;
- renderRankingCricket();
+ box.innerHTML='<select class="selectBox" onchange="loadRankingCricket2(this.value)"><option value="batting">Batting</option><option value="bowling">Bowling</option><option value="allrounder">All-Rounder</option><option value="team">Team</option></select><div id="rankInner"></div>';
+ loadRankingCricket2('batting');
 }
-function renderRankingCricket(){
- let sel=document.getElementById('rankSelectC').value;
+function loadRankingCricket2(type){
  let data={
-  batting:[['Babar Azam','Pakistan',890],['Shubman Gill','India',880],['Virat Kohli','India',870],['Litton Das','Bangladesh',820],['Shakib Al Hasan','Bangladesh',810]],
-  bowling:[['Josh Hazlewood','Australia',680],['Jasprit Bumrah','India',670],['Mustafizur Rahman','Bangladesh',650],['Rashid Khan','Afghanistan',640]],
-  allrounder:[['Shakib Al Hasan','Bangladesh',420],['Hardik Pandya','India',380],['Glenn Maxwell','Australia',360]],
-  team:[['India','India',120],['Australia','Australia',118],['Bangladesh','Bangladesh',105],['Pakistan','Pakistan',102]]
+  batting:[['Shubman Gill','IND',893],['Babar Azam','PAK',869],['Rohit Sharma','IND',846],['Virat Kohli','IND',832],['Travis Head','AUS',821],['Litton Das','BAN',742],['Tanzid Hasan','BAN',698]],
+  bowling:[['Keshav Maharaj','SA',713],['Josh Hazlewood','AUS',701],['Adam Zampa','AUS',689],['Kuldeep Yadav','IND',675],['Mustafizur Rahman','BAN',654],['Taskin Ahmed','BAN',621]],
+  allrounder:[['Mohammad Nabi','AFG',321],['Shakib Al Hasan','BAN',315],['Glenn Maxwell','AUS',298],['Hardik Pandya','IND',287],['Mehidy Hasan Miraz','BAN',276]],
+  team:[['India','IND',124],['Australia','AUS',121],['Pakistan','PAK',114],['New Zealand','NZ',109],['South Africa','SA',107],['Bangladesh','BAN',98]]
  };
- let rows=data[sel]||data['batting'];
- let html='';
- rows.forEach((r,i)=>{ html+=`<div class="player"><span class="rankBadge">${i+1}</span><img src="${playerImg(r[0])}"><div><b>${r[0]}</b><span>${r[1]}</span></div><div class="rating">${r[2]}</div></div>`; });
- document.getElementById('rankContentC').innerHTML=html;
-}
-function showFootballRanking(){
- currentTab='ranking';
- document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
- ['cricketBox','footballBox','tableBox','rankingBox','playersBox','upcomingBox','pollBox','chatBox','newsBox'].forEach(id=>document.getElementById(id).style.display='none');
- document.getElementById('rankingBox').style.display='block';
- document.getElementById('rankingBox').innerHTML=`<div class="news-title">⚽ FOOTBALL RANKING - নিচেরটা ফুটবলের</div><div id="rankContentF"></div>`;
- let rows=[['Argentina','Argentina',1850],['Spain','Spain',1840],['France','France',1830],['England','England',1820],['Brazil','Brazil',1800],['Portugal','Portugal',1780],['Bangladesh','Bangladesh',1150]];
- let html='';
- rows.forEach((r,i)=>{ html+=`<div class="player"><span class="rankBadge">${i+1}</span><img src="${playerImg(r[0])}"><div><b>${r[0]}</b><span>${r[1]} • FIFA</span></div><div class="rating">${r[2]} Pts</div></div>`; });
- document.getElementById('rankContentF').innerHTML=html;
+ let rows=data[type]||data.batting;
+ let html='<table><tr><th>#</th><th>Player / Team</th><th>Country</th><th>Rating</th></tr>';
+ rows.forEach((r,i)=>{ html+='<tr><td><span class="rankBadge">'+(i+1)+'</span></td><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td><b>'+r[2]+'</b></td></tr>'; });
+ html+='</table>';
+ document.getElementById('rankInner').innerHTML=html;
 }
 function loadPlayers(){
  let box=document.getElementById('playersBox');
- box.innerHTML=`<div class="news-title">⭐ PLAYERS RANKING - ক্রিকেট + ফুটবল</div>
- <select class="selectBox" id="playerSelect" onchange="renderPlayers()"><option value="cricket_bat">🏏 Cricket - Top Run Scorer</option><option value="cricket_bowl">🏏 Cricket - Top Wicket</option><option value="foot_goal">⚽ Football - Top Scorer - কে কত গোল</option><option value="foot_assist">⚽ Football - Top Assist</option><option value="foot_gk">⚽ Football - Goalkeeper - Clean Sheet</option></select><div id="playerContent"></div>`;
- renderPlayers();
-}
-function renderPlayers(){
- let sel=document.getElementById('playerSelect').value;
- let html='';
- if(sel=='cricket_bat'){
-  let rows=[['Litton Das','Bangladesh',845,28,102,45,'SR 145'],['Virat Kohli','India',820,25,88,38,'SR 138'],['Babar Azam','Pakistan',790,26,75,32,'SR 130'],['Shakib Al Hasan','Bangladesh',720,24,60,30,'SR 135']];
-  rows.forEach((r,i)=>{ html+=`<div class="player"><span class="rankBadge">${i+1}</span><img src="${playerImg(r[0])}"><div><b>${r[0]}</b><span>${r[1]} • ${r[2]} রান • ${r[3]} ম্যাচ</span><span style="font-size:11px">4s: ${r[4]} | 6s: ${r[5]} | ${r[6]}</span></div></div>`; });
- }
- if(sel=='cricket_bowl'){
-  let rows=[['Mustafizur Rahman','Bangladesh',32,10,'4/18','Bold: 12, Catch: 15, LBW: 5'],['Jasprit Bumrah','India',30,9,'5/20','Bold: 14, Catch: 10, LBW: 6'],['Rashid Khan','Afghanistan',28,10,'4/22','Bold: 10, Catch: 12, LBW: 6']];
-  rows.forEach((r,i)=>{ html+=`<div class="player"><span class="rankBadge">${i+1}</span><img src="${playerImg(r[0])}"><div><b>${r[0]}</b><span>${r[1]} • ${r[2]} উইকেট • ${r[3]} ম্যাচ</span><span style="font-size:11px">Best: ${r[4]} | ${r[5]}</span></div></div>`; });
- }
- if(sel=='foot_goal'){
-  let rows=[['Erling Haaland','Man City',22,20,14,5,3,0,'2 Pen, 1 Free-Kick'],['Kylian Mbappe','Real Madrid',20,21,12,6,2,0,'3 Pen, 1 Free-Kick'],['Mohamed Salah','Liverpool',18,20,10,5,3,0,'2 Pen, 0 Free-Kick'],['Harry Kane','Bayern',17,19,9,4,4,0,'4 Pen, 0 Free-Kick']];
-  rows.forEach((r,i)=>{ html+=`<div class="player"><span class="rankBadge">${i+1}</span><img src="${playerImg(r[0])}"><div><b>${r[0]}</b><span>${r[1]} • ⚽ ${r[2]} গোল • ${r[3]} ম্যাচ</span><span style="font-size:11px">ডান পা: ${r[4]} | বাম পা: ${r[5]} | হেড: ${r[6]} | পেনাল্টি: ${r[7]}</span><span style="font-size:11px;color:#009270">${r[8]}</span></div></div>`; });
- }
- if(sel=='foot_assist'){
-  let rows=[['Kevin De Bruyne','Man City',15,20],['Mohamed Salah','Liverpool',12,20],['Bukayo Saka','Arsenal',11,19],['Lamine Yamal','Barcelona',10,21]];
-  rows.forEach((r,i)=>{ html+=`<div class="player"><span class="rankBadge">${i+1}</span><img src="${playerImg(r[0])}"><div><b>${r[0]}</b><span>${r[1]} • 🎯 ${r[2]} অ্যাসিস্ট • ${r[3]} ম্যাচ</span></div></div>`; });
- }
- if(sel=='foot_gk'){
-  let rows=[['Alisson Becker','Liverpool',12,20,'60% Save'],['Ederson','Man City',10,21,'58% Save'],['Courtois','Real Madrid',11,19,'62% Save']];
-  rows.forEach((r,i)=>{ html+=`<div class="player"><span class="rankBadge">${i+1}</span><img src="${playerImg(r[0])}"><div><b>${r[0]}</b><span>${r[1]} • 🥅 ${r[2]} Clean Sheet • ${r[3]} ম্যাচ</span><span style="font-size:11px">${r[4]}</span></div></div>`; });
- }
- document.getElementById('playerContent').innerHTML=html;
+ let players=[
+  {n:'Shakib Al Hasan',t:'Bangladesh',role:'All-Rounder',rating:'9.2',runs:'4600+',wickets:'240+'},
+  {n:'Virat Kohli',t:'India',role:'Batsman',rating:'9.5',runs:'13900+',wickets:'4'},
+  {n:'Babar Azam',t:'Pakistan',role:'Batsman',rating:'9.1',runs:'6100+',wickets:'0'},
+  {n:'Mustafizur Rahman',t:'Bangladesh',role:'Bowler',rating:'8.7',runs:'400+',wickets:'170+'},
+  {n:'Erling Haaland',t:'Man City',role:'Striker - Football',rating:'9.6',runs:'Goals: 120+',wickets:'-'},
+  {n:'Kylian Mbappe',t:'Real Madrid',role:'Forward - Football',rating:'9.5',runs:'Goals: 180+',wickets:'-'}
+ ];
+ let html='<div class="news-title">⭐ TOP PLAYERS</div>';
+ players.forEach(p=>{ html+='<div class="player"><img src="'+playerImg(p.n)+'"><div><b>'+p.n+'</b><span>'+p.t+' - '+p.role+'</span><span>'+p.runs+' | Wickets/Goals: '+p.wickets+'</span></div><div class="rating">'+p.rating+'</div></div>'; });
+ box.innerHTML=html;
 }
 function loadUpcoming(){
  let box=document.getElementById('upcomingBox');
- box.innerHTML=`<div class="news-title">📅 UPCOMING - আগামী ম্যাচ</div>
- <div class="card"><small>📅 কাল - Dec 15, 7:00 PM</small><div class="teams"><div><span>🇧🇩 Bangladesh</span></div><div><span>🇮🇳 India</span></div></div><div class="view">🏏 T20 - Mirpur, Dhaka</div></div>
- <div class="card"><small>📅 পরশু - Dec 16, 9:00 PM</small><div class="teams"><div><span>⚽ Real Madrid</span></div><div><span>⚽ Barcelona</span></div></div><div class="view">⚽ La Liga - El Clasico</div></div>
- <div class="card"><small>📅 Dec 17, 7:30 PM</small><div class="teams"><div><span>⚽ Man City</span></div><div><span>⚽ Arsenal</span></div></div><div class="view">⚽ Premier League</div></div>
- <div class="card"><small>📅 Dec 18, 7:00 PM</small><div class="teams"><div><span>🏏 Pakistan</span></div><div><span>🏏 Australia</span></div></div><div class="view">🏏 ODI</div></div>`;
+ let html='<div class="news-title">📅 UPCOMING MATCHES</div>';
+ let m=[
+  {t:'Bangladesh vs Pakistan - T20',d:'আগামীকাল, রাত 7:00 PM',v:'Mirpur Stadium, Dhaka'},
+  {t:'India vs Australia - ODI',d:'পরশু, দুপুর 2:30 PM',v:'Eden Gardens, Kolkata'},
+  {t:'Real Madrid vs Barcelona - El Clasico',d:'রবিবার, রাত 1:00 AM',v:'Santiago Bernabeu'},
+  {t:'Man City vs Arsenal - EPL',d:'শনিবার, রাত 9:30 PM',v:'Etihad Stadium'}
+ ];
+ m.forEach(x=>{ html+='<div class="card"><b>'+x.t+'</b><br><small>'+x.d+'</small><br><small>📍 '+x.v+'</small><br><button class="shareBtn" onclick="alert(\'🔔 রিমাইন্ডার সেট হইছে!\')">🔔 Remind Me</button></div>'; });
+ box.innerHTML=html;
 }
+let pollVotes={a:42,b:35,c:23};
 function loadPoll(){
  let box=document.getElementById('pollBox');
- box.innerHTML=`<div class="news-title">🗳️ POLL / VOTE - কে জিতবে?</div>
- <div class="pollBox"><b>🏏 Bangladesh vs India - কে জিতবে?</b><div class="pollOpt" onclick="votePoll(this,'Bangladesh')"><span>🇧🇩 Bangladesh</span><b>62%</b></div><div class="pollOpt" onclick="votePoll(this,'India')"><span>🇮🇳 India</span><b>38%</b></div><div style="font-size:12px;color:#666;margin-top:6px">1,245 জন ভোট দিছে</div></div>
- <div class="pollBox"><b>⭐ Man of the Match - কে হবে?</b><div class="pollOpt" onclick="votePoll(this,'Litton')"><span>Litton Das</span><b>45%</b></div><div class="pollOpt" onclick="votePoll(this,'Shakib')"><span>Shakib Al Hasan</span><b>35%</b></div><div class="pollOpt" onclick="votePoll(this,'Mustafiz')"><span>Mustafizur Rahman</span><b>20%</b></div></div>
- <div class="pollBox"><b>⚽ Real vs Barca - কে জিতবে?</b><div class="pollOpt" onclick="votePoll(this,'Real')"><span>Real Madrid</span><b>50%</b></div><div class="pollOpt" onclick="votePoll(this,'Barca')"><span>Barcelona</span><b>50%</b></div></div>`;
+ let total=pollVotes.a+pollVotes.b+pollVotes.c;
+ box.innerHTML='<div class="pollBox"><h3>🗳️ আজ কে জিতবে?</h3><p>আপনার মতামত দিন</p><div class="pollOpt" onclick="votePoll(\'a\')">🇧🇩 Bangladesh <b>'+pollVotes.a+'% - '+Math.round(pollVotes.a/100*total)+' votes</b></div><div class="pollOpt" onclick="votePoll(\'b\')">🇮🇳 India <b>'+pollVotes.b+'%</b></div><div class="pollOpt" onclick="votePoll(\'c\')">🇵🇰 Pakistan <b>'+pollVotes.c+'%</b></div><div style="font-size:12px;color:#888;margin-top:8px">Total Votes: '+total+'</div></div>';
 }
-function votePoll(el,name){ alert('✅ তোমার ভোট "'+name+'" এর জন্য জমা হইছে! ধন্যবাদ!'); el.style.background='#e8f5e9'; el.style.borderColor='#009270'; }
+function votePoll(k){ pollVotes[k]++; alert('✅ আপনার ভোট দেওয়া হইছে! ধন্যবাদ'); loadPoll(); }
+let chatMsgs=[{u:'Rahim',m:'আজ বাংলাদেশ জিতবে ইনশাআল্লাহ! 🇧🇩'},{u:'Karim',m:'Shakib আজ 50 করবে'},{u:'Sohel',m:'সবাই লাইভ দেখতেছো?'}];
 function loadChat(){
  let box=document.getElementById('chatBox');
- box.innerHTML=`<div class="news-title">💬 LIVE CHAT - সবাই মিলে কথা বলো</div>
- <div class="chatBox"><div class="chatMsg"><b>Rahim:</b> বাংলাদেশ আজকে জিতবেই! 🇧🇩</div><div class="chatMsg"><b>Karim:</b> Litton আজকে 50 করবে 🔥</div><div class="chatMsg"><b>Sakib:</b> Haaland আবার গোল দিছে ⚽</div><div style="display:flex;gap:6px;margin-top:10px"><input id="chatInput" placeholder="তোমার কমেন্ট লিখো..." style="flex:1;padding:10px;border-radius:20px;border:1px solid #ddd"><button onclick="sendChat()" style="background:#009270;color:#fff;border:none;padding:10px 16px;border-radius:20px;font-weight:bold">Send</button></div></div>`;
+ let html='<div class="chatBox"><h3>💬 LIVE CHAT</h3><div id="chatList">';
+ chatMsgs.forEach(c=>{ html+='<div class="chatMsg"><b>'+c.u+':</b> '+c.m+'</div>'; });
+ html+='</div><div style="display:flex;gap:6px;margin-top:10px"><input id="chatInput" placeholder="মেসেজ লিখো..." style="flex:1;padding:10px;border-radius:20px;border:1px solid #ddd"><button onclick="sendChat()" style="background:#009270;color:#fff;border:none;padding:10px 16px;border-radius:20px;font-weight:bold">Send</button></div></div>';
+ box.innerHTML=html;
 }
-function sendChat(){ let v=document.getElementById('chatInput').value; if(!v) return; let d=document.createElement('div'); d.className='chatMsg'; d.innerHTML='<b>তুমি:</b> '+v; document.querySelector('.chatBox').insertBefore(d, document.querySelector('.chatBox').lastElementChild); document.getElementById('chatInput').value=''; }
+function sendChat(){ let inp=document.getElementById('chatInput'); if(!inp.value) return; chatMsgs.push({u:'You',m:inp.value}); inp.value=''; loadChat(); }
 function loadNews(){
  let box=document.getElementById('newsBox');
- box.innerHTML=`<div class="news-title">📰 LATEST NEWS - তুমি নিজেও পোস্ট করতে পারবা</div>
- <div style="padding:10px"><input id="myNewsTitle" placeholder="তোমার নিউজের শিরোনাম লিখো..." style="width:100%;padding:10px;border-radius:8px;border:1px solid #ddd;margin-bottom:6px"><button onclick="postMyNews()" style="background:#009270;color:#fff;border:none;padding:10px 16px;border-radius:20px;font-weight:bold">📝 আমার নিউজ পোস্ট করো</button></div>
- <div class="news-card"><img src="https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=800"><div><h3>বাংলাদেশের দারুণ জয়! লিটনের ৭৫ রানে ভারতকে হারালো টাইগাররা</h3><p>2 ঘণ্টা আগে • 1.2k কমেন্ট</p></div></div>
- <div class="news-card"><img src="https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=800"><div><h3>Mbappe এর হ্যাটট্রিক! রিয়াল মাদ্রিদ ৫-০ গোলে জিতলো</h3><p>3 ঘণ্টা আগে • 890 কমেন্ট</p></div></div>`;
+ let news=[
+  {t:'বাংলাদেশ দল আজ মিরপুরে অনুশীলন করলো, কাল বড় ম্যাচ',d:'Bangladesh Cricket Board - 2 hours ago',img:'https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=600'},
+  {t:'Shakib Al Hasan ফিরছেন! ভক্তদের মধ্যে উত্তেজনা',d:'CricScore News - 4 hours ago',img:'https://images.unsplash.com/photo-1624526267942-ab0ff8a3e972?w=600'},
+  {t:'IPL নিলামে বাংলাদেশি ৩ ক্রিকেটার দল পেলেন',d:'Sports Desk - 6 hours ago',img:'https://images.unsplash.com/photo-1593341646782-e0b495cff86d?w=600'}
+ ];
+ let html='<div class="news-title">📰 LATEST NEWS - তাজা খবর</div>';
+ news.forEach(n=>{ html+='<div class="news-card"><img src="'+n.img+'"><div><h3>'+n.t+'</h3><p>'+n.d+'</p></div></div>'; });
+ box.innerHTML=html;
 }
-function postMyNews(){ let v=document.getElementById('myNewsTitle').value; if(!v) return alert('আগে শিরোনাম লিখো!'); alert('✅ তোমার নিউজ "'+v+'" পোস্ট হইছে!'); document.getElementById('myNewsTitle').value=''; }/* ===== PART 4 - FINAL - FANTASY + SEARCH + NET FIX + HIGHLIGHTS ===== */
-// আসল সার্চ - PART 1 এর ডেমো সার্চকে আসল করা
+// PART4HERE// ===== PART 4 - SEARCH + FOOTBALL TABLE / RANKING =====
 function doSearch(q){
- if(!q || q.length<2) return;
+ if(!q || q.length<2){ if(currentTab=='cricket') loadCricket(); return; }
  q=q.toLowerCase();
- let allPlayers=['Bangladesh','India','Pakistan','Australia','England','Litton Das','Shakib Al Hasan','Mustafizur Rahman','Virat Kohli','Babar Azam','Real Madrid','Barcelona','Man City','Arsenal','Liverpool','Erling Haaland','Kylian Mbappe','Mohamed Salah','Kevin De Bruyne','Lamine Yamal'];
- let found=allPlayers.filter(p=>p.toLowerCase().includes(q));
- if(found.length==0){ alert('❌ "'+q+'" পাই নাই। অন্য নাম দিয়ে
+ let allPlayers=['Shakib Al Hasan','Virat Kohli','Babar Azam','Mustafizur Rahman','Erling Haaland','Kylian Mbappe','Litton Das','Taskin Ahmed','Rohit Sharma','Shubman Gill'];
+ let teams=['Bangladesh','India','Pakistan','Australia','England','Real Madrid','Barcelona','Man City','Arsenal','Man Utd'];
+ let foundP=allPlayers.filter(p=>p.toLowerCase().includes(q));
+ let foundT=teams.filter(t=>t.toLowerCase().includes(q));
+ let box=document.getElementById('cricketBox');
+ if(document.getElementById('footballBox').style.display=='block') box=document.getElementById('footballBox');
+ let html='<div class="news-title">🔍 Search Result: "'+q+'"</div>';
+ if(foundP.length==0 && foundT.length==0) html+='<div class="card">কিছু পাওয়া যায় নাই। "Bangladesh" বা "Haaland" লিখে দেখো।</div>';
+ foundT.forEach(t=>{ html+='<div class="card"><b>🏏⚽ Team: '+t+'</b><br><button class="shareBtn" onclick="alert(\'⭐ '+t+' কে Favourite করা হইছে\')">⭐ Favourite করো</button></div>'; });
+ foundP.forEach(p=>{ html+='<div class="player"><img src="'+playerImg(p)+'"><div><b>'+p+'</b><span>Top Player</span></div><div class="rating">9.0</div></div>'; });
+ box.innerHTML=html;
+ document.getElementById('footballBox').style.display='none';
+ document.getElementById('cricketBox').style.display='block';
+}
+function showFootballTable(){
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+ ['cricketBox','footballBox','tableBox','rankingBox','playersBox','upcomingBox','pollBox','chatBox','newsBox'].forEach(id=>document.getElementById(id).style.display='none');
+ let box=document.getElementById('tableBox');
+ box.style.display='block';
+ let epl=[['Arsenal',25,18,4,58],['Man City',25,17,5,56],['Liverpool',25,16,6,54],['Chelsea',25,14,7,49],['Man Utd',25,13,6,45],['Tottenham',25,12,8,44]];
+ let html='<div class="news-title">⚽ EPL POINTS TABLE</div><table><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>Pts</th></tr>';
+ epl.forEach((r,i)=>{ html+='<tr><td><span class="rankBadge">'+(i+1)+'</span></td><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td><b>'+r[4]+'</b></td></tr>'; });
+ html+='</table><div class="card">Top 4 = Champions League</div>';
+ box.innerHTML=html;
+}
+function showFootballRanking(){
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+ ['cricketBox','footballBox','tableBox','rankingBox','playersBox','upcomingBox','pollBox','chatBox','newsBox'].forEach(id=>document.getElementById(id).style.display='none');
+ let box=document.getElementById('rankingBox');
+ box.style.display='block';
+ let players=[['Erling Haaland','Man City',95],['Kylian Mbappe','Real Madrid',94],['Lamine Yamal','Barcelona',91],['Mohamed Salah','Liverpool',90],['Bukayo Saka','Arsenal',88]];
+ let html='<div class="news-title">⚽ FOOTBALL PLAYER RANKING</div><table><tr><th>#</th><th>Player</th><th>Team</th><th>Rating</th></tr>';
+ players.forEach((r,i)=>{ html+='<tr><td><span class="rankBadge">'+(i+1)+'</span></td><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td><b>'+r[2]+'</b></td></tr>'; });
+ html+='</table>';
+ box.innerHTML=html;
+}
+function postMyNews(){ alert('আপনার নিউজ পোস্ট হইছে!'); }
