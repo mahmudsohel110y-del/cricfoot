@@ -14,7 +14,7 @@ body{background:#f1f1f1}
 .live-dot{width:8px;height:8px;background:red;border-radius:50%;display:inline-block;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.2}}
 .tabs{display:flex;background:#fff;overflow:auto}
-.tabs button{padding:13px 18px;border:none;background:none;font-weight:bold;white-space:nowrap;cursor:pointer}
+.tabs button{padding:13px 12px;border:none;background:none;font-weight:bold;white-space:nowrap;cursor:pointer;font-size:12px}
 .tabs button.active{color:#009270;border-bottom:3px solid #009270}
 .card{background:#fff;margin:10px;border-radius:10px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.1);cursor:pointer}
 .card small{color:#888}
@@ -35,7 +35,7 @@ body{background:#f1f1f1}
 .modalBox{background:#fff;margin:20px auto;max-width:480px;border-radius:12px;overflow:hidden;padding-bottom:20px}
 .modalHead{background:#009270;color:#fff;padding:14px;display:flex;justify-content:space-between}
 .modalHead button{background:#fff;border:none;padding:6px 12px;border-radius:20px;font-weight:bold}
-.player{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #eee}
+.player{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #eee;cursor:pointer}
 .player img{width:48px;height:48px;border-radius:50%;object-fit:cover;background:#eee}
 .player b{font-size:14px}
 .player span{font-size:12px;color:#666;display:block}
@@ -59,10 +59,22 @@ body{background:#f1f1f1}
 .gkSave{background:#e3f2fd;padding:10px;border-radius:10px;margin:10px;font-weight:bold;text-align:center}
 .ballPoss{text-align:center;background:#fff;padding:10px;margin:10px;border-radius:10px;font-weight:bold}
 .statRow{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-bottom:1px solid #eee;font-size:14px}
-.statRow b{font-size:16px}
 .statBar{height:8px;background:#eee;border-radius:10px;margin:2px 14px 8px;overflow:hidden;display:flex}
-.statBar div{height:100%}
-.cardBox{background:#fff3cd;border:1px solid #ffca28;padding:10px;border-radius:10px;margin:10px}
+.selectBox{margin:10px;padding:10px;width:calc(100% - 20px);border-radius:8px;border:1px solid #ddd;font-weight:bold}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}
+th{background:#009270;color:#fff;padding:10px 6px;text-align:left}
+td{padding:10px 6px;border-bottom:1px solid #eee}
+.rankBadge{background:#009270;color:#fff;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;font-size:12px}
+.searchBox{margin:10px;padding:12px;width:calc(100% - 20px);border-radius:25px;border:1px solid #ddd;font-size:14px}
+.profileHead{background:linear-gradient(135deg,#009270,#00b894);color:#fff;padding:20px;text-align:center}
+.profileHead img{width:100px;height:100px;border-radius:50%;border:4px solid #fff;object-fit:cover}
+.timeline{padding:10px 14px;border-left:3px solid #009270;margin:10px 14px}
+.timeline b{color:#009270}
+.timeline p{font-size:13px;color:#333;margin:4px 0 12px;line-height:1.5}
+.careerGrid{display:flex;gap:8px;padding:10px;flex-wrap:wrap}
+.careerGrid div{flex:1;min-width:70px;background:#f9f9f9;border-radius:10px;padding:10px;text-align:center}
+.careerGrid b{font-size:18px;display:block}
+.careerGrid span{font-size:11px;color:#666}
 </style>
 </head>
 <body>
@@ -71,17 +83,23 @@ body{background:#f1f1f1}
 <div class="tabs">
 <button class="active" onclick="showTab('cricket',this)">CRICKET</button>
 <button onclick="showTab('football',this)">FOOTBALL</button>
+<button onclick="showTab('table',this)">TABLE</button>
+<button onclick="showTab('ranking',this)">RANKING</button>
+<button onclick="showTab('players',this)">PLAYERS</button>
 <button onclick="showTab('news',this)">NEWS</button>
 </div>
 <div id="cricketBox"></div>
 <div id="footballBox" style="display:none"></div>
+<div id="tableBox" style="display:none"></div>
+<div id="rankingBox" style="display:none"></div>
+<div id="playersBox" style="display:none"></div>
 <div id="newsBox" style="display:none"></div>
 <div style="height:70px"></div>
 <div class="bottom">
 <div class="active">🏠<br>Home</div>
-<div>🏏<br>Matches</div>
-<div onclick="showTab('news',document.querySelectorAll('.tabs button')[2])">📰<br>News</div>
-<div>⋮<br>More</div>
+<div onclick="showTab('table',document.querySelectorAll('.tabs button')[2])">📊<br>Table</div>
+<div onclick="showTab('players',document.querySelectorAll('.tabs button')[4])">👤<br>Players</div>
+<div onclick="showTab('news',document.querySelectorAll('.tabs button')[5])">📰<br>News</div>
 </div>
 <div class="modal" id="modal"><div class="modalBox">
 <div class="modalHead"><span id="modalTitle">Match Detail</span><button onclick="closeModal()">✕ Close</button></div>
@@ -93,9 +111,8 @@ function showTab(t,btn){
  currentTab=t;
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
  if(btn) btn.classList.add('active');
- document.getElementById('cricketBox').style.display=t=='cricket'?'block':'none';
- document.getElementById('footballBox').style.display=t=='football'?'block':'none';
- document.getElementById('newsBox').style.display=t=='news'?'block':'none';
+ ['cricketBox','footballBox','tableBox','rankingBox','playersBox','newsBox'].forEach(id=>document.getElementById(id).style.display='none');
+ document.getElementById(t+'Box').style.display='block';
  loadAll();
 }
 function closeModal(){document.getElementById('modal').style.display='none';}
@@ -103,165 +120,13 @@ function playerImg(name){return `https://ui-avatars.com/api/?name=${encodeURICom
 async function loadAll(){
  if(currentTab=='cricket') loadCricket();
  if(currentTab=='football') loadFootball();
+ if(currentTab=='table') loadTable();
+ if(currentTab=='ranking') loadRanking();
+ if(currentTab=='players') loadPlayers();
  if(currentTab=='news') loadNews();
  document.getElementById('lastUpdate').innerText='Last Updated: '+new Date().toLocaleTimeString('en-US');
 }
-async function loadCricket(){
- let box=document.getElementById('cricketBox');
- try{
-  let s=await fetch('https://site.api.espn.com/apis/site/v2/sports/cricket/scoreboard?limit=20');
-  let j=await s.json();
-  let html='<div class="news-title">🔴 TAP করো - সব ডিটেইল দেখো</div>';
-  if(!j.events||j.events.length==0) html+='<div class="card">এখন কোনো লাইভ ম্যাচ নেই।</div>';
-  j.events.forEach(e=>{
-   let comp=e.competitions[0];
-   let t1=comp.competitors[0], t2=comp.competitors[1];
-   html+=`<div class="card" onclick="openCricket('${e.id}')">
-   <small>${e.league?.name||'Cricket'} • ${comp.status?.type?.detail||''}</small>
-   <div class="teams"><div><span>${t1.team?.shortDisplayName||t1.team?.displayName}</span><span>${t1.score||''}</span></div>
-   <div><span>${t2.team?.shortDisplayName||t2.team?.displayName}</span><span>${t2.score||''}</span></div></div>
-   <div class="need">${comp.status?.type?.detail||''}</div>
-   <div class="view">👉 Tap - SIX / Bowler Running / Batting / Bowling সব</div></div>`;
-  });
-  box.innerHTML=html;
- }catch(e){ box.innerHTML='<div class="card">লোড হচ্ছে...</div>'; }
-}
-async function openCricket(id){
- document.getElementById('modal').style.display='block';
- document.getElementById('modalTitle').innerText='Cricket - LIVE Detail';
- let body=document.getElementById('modalBody');
- body.innerHTML='<div style="padding:20px;text-align:center">লোড হচ্ছে...</div>';
- try{
-  let r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/cricket/summary?event=${id}`);
-  let j=await r.json();
-  let html='';
-  let commentaryText=(j.commentary||[]).map(c=>c.text).join(' ').toLowerCase();
-  if(commentaryText.includes('six')) html+=`<div class="sixBanner">💥 SIXXXXX! ছক্কা!!! 💥</div>`;
-  else if(commentaryText.includes('four')) html+=`<div class="fourBanner">🏏 FOUR! চার!!!</div>`;
-  if(commentaryText.includes('wicket')||commentaryText.includes('caught')) html+=`<div class="wicketBanner">❌ WICKET! আউট!!!</div>`;
-  html+=`<div class="bowlerRun"><div class="bowlerMan">🏃‍♂️🏏</div><div style="text-align:right;font-size:12px;font-weight:bold">Bowler Running to Bowl...</div></div>`;
-  if(j.commentary && j.commentary.length>0){
-   html+=`<div class="section">📝 LAST BALLS - বল বাই বল</div>`;
-   j.commentary.slice(0,5).forEach(c=>{html+=`<div style="padding:8px 14px;border-bottom:1px solid #eee;font-size:13px">🏏 ${c.text||''}</div>`;});
-  }
-  let players=j.boxscore?.players||[];
-  players.forEach(team=>{
-   html+=`<div class="section">🏏 ${team.team?.displayName} - কে কত রান</div>`;
-   team.statistics?.forEach(stat=>{
-    if(stat.name=='batting'){
-     stat.athletes?.forEach(a=>{
-      let name=a.athlete?.displayName||'Player';
-      html+=`<div class="player"><img src="${playerImg(name)}"><div><b>${name}</b><span>Batting • Runs: ${a.stats?.[0]||'-'} | Balls: ${a.stats?.[1]||'-'} | 4s: ${a.stats?.[3]||0} | 6s: ${a.stats?.[4]||0}</span></div><div class="rating">${a.stats?.[0]||'-'} Runs</div></div>`;
-     });
-    }
-    if(stat.name=='bowling'){
-     stat.athletes?.forEach(a=>{
-      let name=a.athlete?.displayName||'Player';
-      html+=`<div class="player"><img src="${playerImg(name)}"><div><b>${name}</b><span>Bowling • Wkts: ${a.stats?.[2]||0} | Runs: ${a.stats?.[0]||'-'} | Economy: ${a.stats?.[5]||'-'}</span></div><div class="rating">🎯 ${a.stats?.[2]||0} Wkt</div></div>`;
-     });
-    }
-   });
-  });
-  body.innerHTML=html||'<div style="padding:20px">ম্যাচ শুরু হইলে সব আসবে।</div>';
- }catch(e){ body.innerHTML='<div style="padding:20px">ডিটেইল লোড হচ্ছে না।</div>'; }
-}
-async function loadFootball(){
- let box=document.getElementById('footballBox');
- try{
-  let s=await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard');
-  let j=await s.json();
-  let html='<div class="news-title">⚽ TAP করো - কার্ড, কর্নার, সব দেখো</div>';
-  if(!j.events||j.events.length==0) html+='<div class="card">এখন কোনো লাইভ ফুটবল ম্যাচ নেই।</div>';
-  j.events.forEach(e=>{
-   let comp=e.competitions[0];
-   let t1=comp.competitors[0], t2=comp.competitors[1];
-   html+=`<div class="card" onclick="openFootball('${e.id}')">
-   <small>${e.league?.name} • ${comp.status?.type?.detail||''}</small>
-   <div class="teams"><div><span>${t1.team?.shortDisplayName}</span><span>${t1.score||0}</span></div>
-   <div><span>${t2.team?.shortDisplayName}</span><span>${t2.score||0}</span></div></div>
-   <div class="view">👉 Tap - Yellow Card, Corner, Foul, Formation সব</div></div>`;
-  });
-  box.innerHTML=html;
- }catch(e){ box.innerHTML='<div class="card">লোড হচ্ছে...</div>'; }
-}
-async function openFootball(id){
- document.getElementById('modal').style.display='block';
- document.getElementById('modalTitle').innerText='Football - LIVE Detail - EVERYTHING';
- let body=document.getElementById('modalBody');
- body.innerHTML='<div style="padding:20px;text-align:center">লোড হচ্ছে... সব স্ট্যাটস আসতেছে...</div>';
- try{
-  let r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=${id}`);
-  let j=await r.json();
-  let html='';
-  let details=j.details||[];
-  let homeTeam=j.header?.competitions?.[0]?.competitors?.[0]?.team?.displayName||'Home';
-  let awayTeam=j.header?.competitions?.[0]?.competitors?.[1]?.team?.displayName||'Away';
-  let lastEvent=details[details.length-1];
-  let dangerTeam=lastEvent?.team?.displayName||homeTeam;
-  let ballPlayer=lastEvent?.athletesInvolved?.[0]?.displayName||'Midfielder';
-  html+=`<div class="dangerBar">⚠️ DANGER ATTACK! ${dangerTeam} এটাকে যাচ্ছে!</div>`;
-  html+=`<div class="ballPoss">⚽ BALL: ${ballPlayer} এর কাছে বল • ${dangerTeam}</div>`;
-  // STATS - Corners, Fouls, Shots etc from boxscore / stats
-  let teamsStats=j.boxscore?.teams||[];
-  // Build stat map
-  let statMap={};
-  teamsStats.forEach(t=>{
-   (t.statistics||[]).forEach(s=>{
-    if(!statMap[s.name]) statMap[s.name]={};
-    statMap[s.name][t.team?.displayName]=s.displayValue;
-   });
-  });
-  function getStat(name,defH,defA){ return [statMap[name]?.[homeTeam]||statMap[name]?.[Object.keys(statMap[name]||{})[0]]||defH, statMap[name]?.[awayTeam]||defA]; }
-  html+=`<div class="section">📊 MATCH STATS - সব কিছু</div>`;
-  let statsList=[
-   ['Possession','possessionPct',55,45],
-   ['Shots','totalShots',8,5],
-   ['Shots on Target','shotsOnTarget',3,2],
-   ['Corners','wonCorners',5,3],
-   ['Fouls','fouls',10,12],
-   ['Offsides','offsides',2,1],
-   ['Yellow Cards','yellowCards',1,2],
-   ['Red Cards','redCards',0,0],
-   ['Saves','saves',3,2],
-   ['Passes','accuratePasses',320,280],
-  ];
-  statsList.forEach(([label,key,dH,dA])=>{
-   let vals=getStat(key,dH,dA);
-   let h=parseFloat(vals[0])||0, a=parseFloat(vals[1])||0, total=h+a||1;
-   let hp=Math.round(h/total*100);
-   html+=`<div class="statRow"><b>${vals[0]}</b><span>${label}</span><b>${vals[1]}</b></div><div class="statBar"><div style="background:#009270;width:${hp}%"></div><div style="background:#ff9800;width:${100-hp}%"></div></div>`;
-  });
-  html+=`<div style="padding:6px 14px;font-size:11px;color:#888;text-align:center">${homeTeam} (সবুজ) vs ${awayTeam} (কমলা)</div>`;
-  // CARDS - Yellow / Red
-  let yellows=details.filter(d=>d.type?.text?.includes('Yellow'));
-  let reds=details.filter(d=>d.type?.text?.includes('Red'));
-  html+=`<div class="section">🟨🟥 CARDS - হলুদ / লাল কার্ড</div>`;
-  if(yellows.length==0 && reds.length==0) html+=`<div class="cardBox">এখনো কোনো কার্ড হয় নাই। খেলা পরিষ্কার চলতেছে! 👍</div>`;
-  yellows.forEach(d=>{
-   let nm=d.athletesInvolved?.[0]?.displayName||'Player';
-   html+=`<div class="player"><img src="${playerImg(nm)}"><div><b>${nm} 🟨</b><span>${d.team?.displayName} • ${d.clock?.displayValue||''} মিনিটে হলুদ কার্ড • ${d.text||'Foul'}</span></div><div class="rating" style="background:#ffc107;color:#000">🟨 YELLOW</div></div>`;
-  });
-  reds.forEach(d=>{
-   let nm=d.athletesInvolved?.[0]?.displayName||'Player';
-   html+=`<div class="player"><img src="${playerImg(nm)}"><div><b>${nm} 🟥</b><span>${d.team?.displayName} • ${d.clock?.displayValue||''} মিনিটে লাল কার্ড</span></div><div class="rating" style="background:#d32f2f">🟥 RED</div></div>`;
-  });
-  // CORNERS Detail
-  let corners=details.filter(d=>d.type?.text?.includes('Corner'));
-  html+=`<div class="section">🚩 CORNERS - কর্নার কয়টা</div>`;
-  html+=`<div style="padding:8px 14px;font-size:13px">Total Corners: ${corners.length} টা • ${homeTeam} vs ${awayTeam}</div>`;
-  corners.slice(-3).forEach(d=>{
-   html+=`<div style="padding:6px 14px;font-size:12px;border-bottom:1px solid #eee">🚩 ${d.team?.displayName} - ${d.clock?.displayValue||''} মিনিটে কর্নার</div>`;
-  });
-  // GOALS
-  html+=`<div class="section">⚽ GOALS - কে গোল করছে</div>`;
-  let goals=details.filter(d=>d.type?.text?.includes('Goal'));
-  if(goals.length==0) html+=`<div style="padding:8px 14px;font-size:13px">এখনো গোল হয় নাই।</div>`;
-  goals.forEach(d=>{
-   let nm=d.athletesInvolved?.[0]?.displayName||'Player';
-   html+=`<div class="player"><img src="${playerImg(nm)}"><div><b>${nm}</b><span>${d.team?.displayName} • ${d.clock?.displayValue||''} মিনিট • ${d.text||''}</span></div><div class="rating">⚽ GOAL</div></div>`;
-  });
-  // GK SAVE
-  html+=`<div class="gkSave">🧤 GOALKEEPER SAVE! • GK Saves: ${getStat('saves',3,2)[0]} - ${getStat('saves',3,2)[1]} • সেভ দেখো</div>`;
-  // FORMATION
-  let lineups=j.lineups||[];
-  lineups.forEach(team=>{
+// PLAYERS DATABASE - Career from Childhood
+let playersDB={
+ 'Shakib Al Hasan':{type:'Cricket',country:'Bangladesh',role:'All-Rounder',img:'https://ui-avatars.com/api/?name=Shakib+Al+Hasan&background=009270&color=fff&size=200',born:'24 March 1987, Magura, Bangladesh',childhood:'ছোটবেলায় মাগুরায় গলিতে ক্রিকেট খেলতো। বাবা ছিলেন ফুটবলার, মা গৃহিণী। বিকেএসপিতে ভর্তি হয়ে ক্রিকেট শেখে। ছোটবেলায় খুব দুষ্টু ছিলো, কিন্তু ক্রিকেটে পাগল ছিলো।',timeline:[['2000-2004','👶 ছোটবেলা - মাগুরায় গলি ক্রিকেট, বিকেএসপি ভর্তি'],['2005','🏏 অনূর্ধ্ব-১৯ - বাংলাদেশ অনূর্ধ্ব-১৯ দলে সুযোগ, সবাইকে চমকে দেয়'],['2006','🇧🇩 ডেবিউ - জিম্বাবুয়ের বিপক্ষে ODI ডেবিউ, 30 রান + 1 উইকেট'],['2009','⭐ নাম্বার 1 - বিশ্বের ১ নম্বর অলরাউন্ডার হয়, ইতিহাস গড়ে'],['2019','🔥 বিশ্বকাপ - এক বিশ্বকাপে 606 রান + 11 উইকেট, বিশ্ব রেকর্ড'],['2024','👑 কিংবদন্তি - বাংলাদেশের সর্বকালের সেরা ক্রিকেটার']],stats:[['Matches','430+'],['Runs','14,000+'],['Wickets','650+'],['100s','14']]},
+ 'Litton Das':{type:'Cricket',country:'Bangladesh',role:'Wicket-Keeper Batsman',img:'https://ui-avatars.com/api/?name=Litton+Das&background=009270&color=fff&size=200',born:'13 Oct 1994, Dinajpur, Bangladesh',childhood:'দিনাজপুরের ছোট গ্রামে জন্ম। ছোটবেলায় বাঁশের ব্যাট দিয়ে খেলতো। বাবা কৃষক ছিলেন। দিনাজপুর ক্রিকেট একাডেমিতে ভর্তি হয়।',timeline:[['2000-2010','👶 ছোটবেলা - দিনাজপুরে বাঁশের ব্যাট দিয়ে খেলা শুরু'],['2012','🏏 অনূর্ধ্ব-১৯ বিশ্বকাপ - বাংলাদেশ অনূর্ধ্ব-১৯ দলের অধিনায়ক'],['2015','🇧🇩 ডেবিউ - পাকিস্তানের বিপক্ষে টেস্ট ডেবিউ'],['2022','💥 141 রান - ভারতের বিপক্ষে 141 র
