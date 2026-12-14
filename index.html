@@ -290,11 +290,11 @@ function showFootballRanking(){
  html+='</table>';
  box.innerHTML=html;
 }
-function postMyNews(){ alert('আপনার নিউজ পোস্ট হইছে!'); }
- function showBox(id){['cricketBox','footballBox','tableBox','rankBox','playerBox','newsBox','pollBox','chatBox'].forEach(x=>{let e=document.getElementById(x);if(e)e.style.display=x==id?'block':'none'})}
-function loadCricket(){document.getElementById('cricketBox').innerHTML='<div class="card"><b>🇧🇩 Bangladesh vs 🇮🇳 India</b><br>LIVE - BAN 145/3 (15 ov)</div><div class="card"><b>🇵🇰 Pakistan vs 🇦🇺 Australia</b><br>PAK 210/5 - AUS 180/4</div><div class="card"><b>🏏 IPL - MI vs CSK</b><br>Today 7:30 PM - Mirpur</div>'}
-function loadFootball(){document.getElementById('footballBox').innerHTML='<div class="card"><b>⚽ Real Madrid 2-1 Barcelona</b><br>LIVE - 67 min</div><div class="card"><b>⚽ Man City 3-0 Arsenal</b><br>Full Time</div>'}
-function loadNews(){document.getElementById('newsBox').innerHTML='<div class="card"><b>📰 Shakib ফিরছেন দলে!</b><br>আজ মিরপুরে অনুশীলন করেছেন</div>'}
+function postMyNews(){ alert('আপনার নিউজ পোস্ট হইছে!'); 
+                      
+</script>
+ <script>
+function loadCricket(){document.getElementById('cricketBox').innerHTML='<div class="card"><b>Bangladesh vs India</b><br>LIVE - BAN 145/3</div><div class="card"><b>Pakistan vs Australia</b><br>PAK 210/5</div>'}
 loadCricket();
 </script>
 </body>
