@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title><title>CricScore - Fast Live Scores
-<h1>CricScore 🏏⚽</h1>/title>
+<title>CricScore - Fast Live Scores & News</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:#f1f1f1}
@@ -35,7 +34,7 @@ body{background:#f1f1f1}
 </style>
 </head>
 <body>
-<div class="header"><h1>KhelaLive 🏏⚽</h1><span>● LIVE</span></div>
+<div class="header"><h1>CricScore 🏏⚽</h1><span>● LIVE</span></div>
 <div class="update-bar"><span><span class="live-dot"></span> Auto Updating...</span><span id="lastUpdate">Last Updated: --</span></div>
 <div class="tabs">
 <button class="active" onclick="showTab('cricket',this)">CRICKET</button>
@@ -111,7 +110,7 @@ async function loadNews(){
   let j=await r.json();
   let html='<div class="news-title">FEATURED NEWS - ক্রিকবাজের মতো</div>';
   j.articles.forEach(a=>{
-   let img=a.images?.[0]?.url||'https://via.placeholder.com/600x300?text=KhelaLive';
+   let img=a.images?.[0]?.url||'https://via.placeholder.com/600x300?text=CricScore';
    html+=`<div class="news-card" onclick="window.open('${a.links?.web?.href||'#'}')"><img src="${img}"><div><h3>${a.headline}</h3><p>${(a.description||'').substring(0,90)}...</p><p>Tap to read</p></div></div>`;
   });
   box.innerHTML=html;
