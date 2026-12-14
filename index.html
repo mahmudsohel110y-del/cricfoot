@@ -26,7 +26,15 @@ body.dark .selectBox,body.dark .searchBox,body.dark input{background:#333;color:
 .teams div{display:flex;justify-content:space-between;padding:5px 0;font-size:16px;font-weight:bold}
 .view{color:#009270;font-size:12px;font-weight:bold;margin-top:8px}
 .news-title{padding:12px 15px 0;font-weight:bold;font-size:14px}
-.news-card{background:#fff// ===== PART 2 - CRICKET + FOOTBALL =====
+.news-card{background:#fff}
+</style>
+</head>
+<body>
+<div class="header"><h1>🏏⚽ CricScore</h1></div>
+<div id="cricket"></div>
+<div id="football" style="display:none"></div>
+<div id="news" style="display:none"></div>
+<script>
 async function fetchWithRetry(url){
  for(let i=0;i<2;i++){ try{ let r=await fetch(url); if(r.ok) return await r.json(); }catch(e){ await new Promise(res=>setTimeout(res,800)); } }
  throw new Error('net fail');
