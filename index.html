@@ -293,9 +293,12 @@ function showFootballRanking(){
 function postMyNews(){ alert('আপনার নিউজ পোস্ট হইছে!'); 
                       
 </script>
- <script>
-function loadCricket(){document.getElementById('cricketBox').innerHTML='<div class="card"><b>Bangladesh vs India</b><br>LIVE - BAN 145/3</div><div class="card"><b>Pakistan vs Australia</b><br>PAK 210/5</div>'}
+
+<script>
+function showBox(id){['cricketBox','footballBox','tableBox','rankBox','playerBox','newsBox','pollBox','chatBox'].forEach(x=>{let e=document.getElementById(x);if(e)e.style.display=x==id?'block':'none'}); if(id=='cricketBox')loadCricket(); if(id=='footballBox')loadFootball(); if(id=='newsBox')loadNews();}
+async function loadCricket(){let b=document.getElementById('cricketBox'); if(!b)return; b.innerHTML='<div class="card">Loading live cricket...</div>'; try{let r=await fetch('https://site.api.espn.com/apis/site/v2/sports/cricket/scoreboard'); let d=await r.json(); if(!d.events||!d.events.length){b.innerHTML='<div class="card">এখন কোনো লাইভ ম্যাচ নাই</div>';return;} b.innerHTML=d.events.slice(0,10).map(e=>{let c=e.competitions[0]; let t=c.competitors.map(x=>x.team.shortDisplayName+' '+(x.score||'')).join(' vs '); return '<div class="card"><b>'+e.name+'</b><br>'+t+'<br>'+(c.status?.type?.detail||'')+'</div>';}).join('');}catch(e){b.innerHTML='<div class="card">নেট সমস্যা</div>';}}
+async function loadFootball(){let b=document.getElementById('footballBox'); if(!b)return; b.innerHTML='<div class="card">Loading live football...</div>'; try{let r=await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard'); let d=await r.json(); if(!d.events||!d.events.length){b.innerHTML='<div class="card">এখন কোনো লাইভ ম্যাচ নাই</div>';return;} b.innerHTML=d.events.slice(0,10).map(e=>{let c=e.competitions[0]; let t=c.competitors.map(x=>x.team.shortDisplayName+' '+(x.score??'')).join(' vs '); return '<div class="card"><b>'+e.name+'</b><br>'+t+'<br>'+(c.status?.type?.detail||'')+'</div>';}).join('');}catch(e){b.innerHTML='<div class="card">নেট সমস্যা</div>';}}
+async function loadNews(){let b=document.getElementById('newsBox'); if(!b)return; b.innerHTML='<div class="card">Loading news...</div>'; try{let r=await fetch('https://site.api.espn.com/apis/site/v2/sports/cricket/news'); let d=await r.json(); b.innerHTML=d.articles.slice(0,8).map(a=>'<div class="card"><b>'+a.headline+'</b><br>'+(a.description||'')+'</div>').join('');}catch(e){b.innerHTML='<div class="card">নিউজ লোড হচ্ছে না</div>';}}
 loadCricket();
+setInterval(()=>{let c=document.getElementById('cricketBox'); if(c&&c.style.display!=='none')loadCricket();},30000);
 </script>
-</body>
-</html>
