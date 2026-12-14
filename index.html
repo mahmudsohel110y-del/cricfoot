@@ -1,57 +1,124 @@
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CRICFOOT</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111111"></head>
-<body style="background:#111;color:white;font-family:sans-serif;margin:0;">
-<h1 style="text-align:center;">CRICFOOT</h1>
-<p style="text-align:center;">ক্রিকেট + ফুটবল এক জায়গায়</p>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KhelaLive - Fast Live Scores & News</title>
 <style>
-.slider{display:flex;overflow-x:auto;gap:12px;padding:10px;scroll-snap-type:x mandatory}
-.card{min-width:280px;background:white;color:black;border-radius:12px;padding:14px;scroll-snap-align:start;flex-shrink:0}
-.live{color:red;font-size:13px}
-.small{color:#555;font-size:13px}
-.score{font-size:18px;font-weight:bold;margin:8px 0}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f1f1f1}
+.header{background:#009270;color:#fff;padding:14px 15px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.header h1{font-size:22px}
+.header span{font-size:12px;background:#fff;color:#009270;padding:4px 8px;border-radius:20px}
+.update-bar{background:#fff;padding:8px 15px;font-size:12px;color:#666;display:flex;justify-content:space-between;border-bottom:1px solid #ddd}
+.live-dot{width:8px;height:8px;background:red;border-radius:50%;display:inline-block;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.tabs{display:flex;background:#fff;overflow:auto}
+.tabs button{padding:13px 18px;border:none;background:none;font-weight:bold;white-space:nowrap;cursor:pointer}
+.tabs button.active{color:#009270;border-bottom:3px solid #009270}
+.card{background:#fff;margin:10px;border-radius:10px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.card small{color:#888}
+.teams{margin:10px 0}
+.teams div{display:flex;justify-content:space-between;padding:5px 0;font-size:16px;font-weight:bold}
+.need{color:#d32f2f;font-size:13px;margin-top:6px;font-weight:bold}
+.status{color:#009270;font-size:12px}
+.news-title{padding:12px 15px 0;font-weight:bold;font-size:14px;color:#333}
+.news-card{background:#fff;margin:10px;border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.news-card img{width:100%;height:180px;object-fit:cover}
+.news-card div{padding:12px}
+.news-card h3{font-size:15px;line-height:1.4}
+.news-card p{font-size:12px;color:#777;margin-top:6px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;padding:8px 0}
+.bottom div{flex:1;text-align:center;font-size:12px;color:#555;cursor:pointer}
+.bottom div.active{color:#009270;font-weight:bold}
 </style>
-<h2 style="padding:0 10px;">🏏 Cricket • Live - টান দাও 👉</h2>
-<div class="slider">
-<div class="card"><div class="small">30th Match • ILT20 2026</div><div class="score">DCP 110-3 (12.4)</div><div>ADKR Yet to bat</div><div class="live">Abu Dhabi Knight Riders opt to bowl</div></div>
-<div class="card"><div class="small">Women ODI • Mumbai</div><div class="score">IND-A W 368/9</div><div>ENG-A W 147/10</div><div class="live">India A Women won</div></div>
-<div class="card"><div class="small">Vijay Hazare</div><div class="score">TN 422/6</div><div>BIH 388/6</div><div class="live">Bihar need 35 runs</div></div>
-<div class="card"><div class="small">U19 Asia Cup</div><div class="score">NEP 85/9 - BAN 86/4</div><div class="live">Bangladesh Won</div></div>
+</head>
+<body>
+<div class="header"><h1>KhelaLive 🏏⚽</h1><span>● LIVE</span></div>
+<div class="update-bar"><span><span class="live-dot"></span> Auto Updating...</span><span id="lastUpdate">Last Updated: --</span></div>
+<div class="tabs">
+<button class="active" onclick="showTab('cricket',this)">CRICKET</button>
+<button onclick="showTab('football',this)">FOOTBALL</button>
+<button onclick="showTab('news',this)">NEWS</button>
 </div>
-<h2 style="padding:0 10px;">⚽ Football • Live - টান দাও 👉</h2>
-<div class="slider">
-<div class="card"><div class="small">ISL • India • 47'</div><div class="score">Kerala Blasters 0-0 Punjab FC</div><div class="live">● LIVE - 2nd Half</div></div>
-<div class="card"><div class="small">Premier League • Tonight 10 PM</div><div class="score">Hull City vs Tottenham</div><div class="live">Tonight 10:00 PM</div></div>
-<div class="card"><div class="small">LaLiga • Tonight 10 PM</div><div class="score">Espanyol vs Celta Vigo</div><div class="live">Tonight 10:00 PM</div></div>
-<div class="card"><div class="small">FT TODAY</div><div class="score">Arsenal 4-1 Bournemouth</div><div>Real Madrid 5-0 Osasuna</div></div>
+<div id="cricketBox"></div>
+<div id="footballBox" style="display:none"></div>
+<div id="newsBox" style="display:none"></div>
+<div style="height:70px"></div>
+<div class="bottom">
+<div class="active">🏠<br>Home</div>
+<div>🏏<br>Matches</div>
+<div onclick="showTab('news',document.querySelectorAll('.tabs button')[2])">📰<br>News</div>
+<div>⋮<br>More</div>
 </div>
-
-<h2 style="padding:0 10px;">📰 Latest News - টান দাও 👉</h2>
-<div style="display:flex;overflow-x:auto;gap:12px;padding:10px;">
-<div style="min-width:260px;background:white;color:black;border-radius:12px;padding:14px;">🔥 Sai Sudharsan 231 Runs!<br><small>TN 422/6 - Vijay Hazare এ ঝড়</small></div>
-<div style="min-width:260px;background:white;color:black;border-radius:12px;padding:14px;">🏏 BAN U19 Women জিতলো!<br><small>Nepal কে হারিয়ে Asia Cup এ এগিয়ে</small></div>
-<div style="min-width:260px;background:white;color:black;border-radius:12px;padding:14px;">⚽ Arsenal 4-1 Bournemouth<br><small>Premier League এ বড় জয়</small></div>
-<div style="min-width:260px;background:white;color:black;border-radius:12px;padding:14px;">🏏 ILT20: Dubai 110/3<br><small>ADKR টস জিতে বোলিং নিলো</small></div>
-</div>
-
-<h2 style="padding:0 10px;">🎙️ Talk Show - টান দাও 👉</h2>
-<div style="display:flex;overflow-x:auto;gap:12px;padding:10px;">
-<div style="min-width:260px;background:#222;color:white;border-radius:12px;padding:14px;">🎙️ CRICFOOT Adda<br><small>আজকের ম্যাচ নিয়ে আলোচনা - 9 PM Live</small></div>
-<div style="min-width:260px;background:#222;color:white;border-radius:12px;padding:14px;">🎙️ Football Talk<br><small>Real Madrid 5-0 - Mbappe Show?</small></div>
-<div style="min-width:260px;background:#222;color:white;border-radius:12px;padding:14px;">🎙️ Cricket Talk<br><small>231 রান - Sai কি Next Star?</small></div>
-</div>
-
-<h2 style="padding:0 10px;">🔥 Popular - টান দাও 👉</h2>
-<div style="display:flex;overflow-x:auto;gap:12px;padding:10px;">
-<div style="min-width:160px;background:white;color:black;border-radius:12px;padding:12px;text-align:center;">🏏<br><b>Virat Kohli</b><br><small>Most Popular</small></div>
-<div style="min-width:160px;background:white;color:black;border-radius:12px;padding:12px;text-align:center;">⚽<br><b>Mbappe</b><br><small>Most Popular</small></div>
-<div style="min-width:160px;background:white;color:black;border-radius:12px;padding:12px;text-align:center;">🏏<br><b>Shakib Al Hasan</b><br><small>Most Popular</small></div>
-<div style="min-width:160px;background:white;color:black;border-radius:12px;padding:12px;text-align:center;">⚽<br><b>Messi</b><br><small>Iconic</small></div>
-</div>
-
-<h2 style="padding:0 10px;">📸 Iconic Photos - টান দাও 👉</h2>
-<div style="display:flex;overflow-x:auto;gap:12px;padding:10px;">
-<div style="min-width:220px;height:140px;background:linear-gradient(45deg,#ff0000,#ff9900);border-radius:12px;padding:12px;color:white;"><b>🏆 World Cup Moment</b><br><small>Iconic Celebration</small></div>
-<div style="min-width:220px;height:140px;background:linear-gradient(45deg,#0066ff,#00ccff);border-radius:12px;padding:12px;color:white;"><b>⚽ UCL Night</b><br><small>Iconic Goal</small></div>
-<div style="min-width:220px;height:140px;background:linear-gradient(45deg,#00aa00,#88ff00);border-radius:12px;padding:12px;color:white;"><b>🏏 231 Runs Knock</b><br><small>Iconic Innings</small></div>
-</div>
-<br><br>
-</body></html>
+<script>
+let currentTab='cricket';
+function showTab(t,btn){
+ currentTab=t;
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+ if(btn) btn.classList.add('active');
+ document.getElementById('cricketBox').style.display=t=='cricket'?'block':'none';
+ document.getElementById('footballBox').style.display=t=='football'?'block':'none';
+ document.getElementById('newsBox').style.display=t=='news'?'block':'none';
+ loadAll();
+}
+async function loadAll(){
+ if(currentTab=='cricket') loadCricket();
+ if(currentTab=='football') loadFootball();
+ if(currentTab=='news') loadNews();
+ document.getElementById('lastUpdate').innerText='Last Updated: '+new Date().toLocaleTimeString('en-US');
+}
+async function loadCricket(){
+ let box=document.getElementById('cricketBox');
+ try{
+  let s=await fetch('https://site.api.espn.com/apis/site/v2/sports/cricket/scoreboard?limit=20');
+  let j=await s.json();
+  let html='<div class="news-title">🔴 LIVE & UPCOMING - CRICKET</div>';
+  if(!j.events||j.events.length==0) html+='<div class="card">এখন কোনো লাইভ ম্যাচ নেই।</div>';
+  j.events.forEach(e=>{
+   let comp=e.competitions[0];
+   let t1=comp.competitors[0], t2=comp.competitors[1];
+   html+=`<div class="card"><small>${e.league?.name||'Cricket'} • ${comp.status?.type?.detail||''}</small>
+   <div class="teams"><div><span>${t1.team?.shortDisplayName||t1.team?.displayName}</span><span>${t1.score||''}</span></div>
+   <div><span>${t2.team?.shortDisplayName||t2.team?.displayName}</span><span>${t2.score||''}</span></div></div>
+   <div class="need">${comp.status?.type?.detail||''}</div></div>`;
+  });
+  box.innerHTML=html;
+ }catch(e){ box.innerHTML='<div class="card">লোড হচ্ছে... নেট চেক করো।</div>'; }
+}
+async function loadFootball(){
+ let box=document.getElementById('footballBox');
+ try{
+  let s=await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard');
+  let j=await s.json();
+  let html='<div class="news-title">⚽ LIVE - FOOTBALL</div>';
+  if(!j.events||j.events.length==0) html+='<div class="card">এখন কোনো লাইভ ফুটবল ম্যাচ নেই।</div>';
+  j.events.forEach(e=>{
+   let comp=e.competitions[0];
+   let t1=comp.competitors[0], t2=comp.competitors[1];
+   html+=`<div class="card"><small>${e.league?.name} • ${comp.status?.type?.detail||''}</small>
+   <div class="teams"><div><span>${t1.team?.shortDisplayName}</span><span>${t1.score||0}</span></div>
+   <div><span>${t2.team?.shortDisplayName}</span><span>${t2.score||0}</span></div></div></div>`;
+  });
+  box.innerHTML=html;
+ }catch(e){ box.innerHTML='<div class="card">লোড হচ্ছে...</div>'; }
+}
+async function loadNews(){
+ let box=document.getElementById('newsBox');
+ try{
+  let r=await fetch('https://site.api.espn.com/apis/site/v2/sports/cricket/news?limit=10');
+  let j=await r.json();
+  let html='<div class="news-title">FEATURED NEWS - ক্রিকবাজের মতো</div>';
+  j.articles.forEach(a=>{
+   let img=a.images?.[0]?.url||'https://via.placeholder.com/600x300?text=KhelaLive';
+   html+=`<div class="news-card" onclick="window.open('${a.links?.web?.href||'#'}')"><img src="${img}"><div><h3>${a.headline}</h3><p>${(a.description||'').substring(0,90)}...</p><p>Tap to read</p></div></div>`;
+  });
+  box.innerHTML=html;
+ }catch(e){ box.innerHTML='<div class="card">নিউজ লোড হচ্ছে...</div>'; }
+}
+loadAll();
+setInterval(loadAll,15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden) loadAll();});
+</script>
+</body>
+</html>
