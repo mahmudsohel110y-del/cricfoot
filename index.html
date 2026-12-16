@@ -3,96 +3,64 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CRICFOOT - Live Scores</title>
+<title>CRICFOOT - Live</title>
 <style>
-body{margin:0;font-family:sans-serif;background:#f1f1f1}
-header{background:#0a7a42;color:white;padding:12px;display:flex;justify-content:space-between;align-items:center}
-.tabs{display:flex;gap:8px;overflow:auto;padding:10px;background:white}
-.tabs button{border:0;background:#e8e8e8;padding:8px 14px;border-radius:20px;white-space:nowrap}
-.card{background:white;margin:10px;padding:14px;border-radius:12px;box-shadow:0 1px 5px #0002}
-.live{color:red;font-weight:bold}
-.btn{background:#0a7a42;color:white;border:0;padding:8px 14px;border-radius:8px}
-nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:10px;border-top:1px solid #ddd}
-input{width:90%;padding:10px;margin:10px;border-radius:10px;border:1px solid #ccc}
+body{margin:0;font-family:sans-serif;background:#f1f1f1;padding-bottom:70px}
+header{background:#0a7a42;color:white;padding:12px;display:flex;justify-content:space-between;position:sticky;top:0;z-index:10}
+.tabs{display:flex;gap:8px;overflow:auto;padding:10px;background:white;position:sticky;top:48px;z-index:9}
+.tabs button{border:0;background:#e8e8e8;padding:8px 14px;border-radius:20px;white-space:nowrap;cursor:pointer}
+.tabs button.active{background:#0a7a42;color:white}
+.card{background:white;margin:10px;padding:14px;border-radius:12px}
+.btn{background:#0a7a42;color:white;border:0;padding:10px 14px;border-radius:8px;margin:4px;cursor:pointer}
+input{width:92%;padding:10px;margin:8px 0;border-radius:10px;border:1px solid #ccc}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:10px;border-top:1px solid #ddd;z-index:20}
+nav span{cursor:pointer;text-align:center}
+.page{display:none}.page.active{display:block}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:30}
+.modal>div{background:white;margin:40px 15px;padding:16px;border-radius:14px;max-height:80vh;overflow:auto}
 </style>
 </head>
 <body>
-<header><b>CRICFOOT</b><span>🔍 🔔 👤</span></header>
+<header><b>CRICFOOT</b><span><button onclick="openPage('search')">🔍</button> <button onclick="openPage('noti')">🔔</button> <button onclick="openPage('profile')">👤</button></span></header>
+
 <div class="tabs">
-<button onclick="show('cricket')">🏏 ক্রিকেট</button>
-<button onclick="show('football')">⚽ ফুটবল</button>
-<button>👨 পুরুষ</button><button>👩 মহিলা</button>
-<button>🏆 টুর্নামেন্ট</button><button>⚙️ সেটিং</button>
+<button id="t-cricket" class="active" onclick="filterGame('cricket')">🏏 ক্রিকেট</button>
+<button id="t-football" onclick="filterGame('football')">⚽ ফুটবল</button>
+<button onclick="openPage('men')">👨 পুরুষ</button>
+<button onclick="openPage('women')">👩 মহিলা</button>
+<button onclick="openPage('tournament')">🏆 টুর্নামেন্ট</button>
+<button onclick="openPage('settings')">⚙️ সেটিং</button>
 </div>
 
-<div class="card">
-<h3>🔴 LIVE NOW - অটো আপডেট (১০ সেকেন্ড)</h3>
-<div id="live">লাইভ লোড হচ্ছে...</div>
-<button class="btn" onclick="loadLive()">রিফ্রেশ</button>
+<!-- HOME PAGE -->
+<div id="home" class="page active">
+<div class="card"><h3>🔴 LIVE NOW - <span id="liveCount">0</span> টা লাইভ</h3><div id="live">লোড হচ্ছে...</div><button class="btn" onclick="loadLive()">🔄 রিফ্রেশ</button><button class="btn" onclick="openPage('live')">সব লাইভ দেখো</button></div>
+<div class="card"><h3>📰 TOP NEWS</h3><div id="news">লোড হচ্ছে...</div></div>
+<div class="card"><h3>🏆 পয়েন্ট টেবিল</h3><p>BPL টেবিল</p><button class="btn" onclick="openPage('tournament')">টেবিল দেখো</button><p>লা লিগা টেবিল</p><button class="btn" onclick="openPage('tournament')">টেবিল দেখো</button></div>
+<div class="card"><h3>🔥 হট রুম</h3><p>BAN ফ্যান রুম - <span id="viewers">1252</span> জন</p><input id="chatInput" placeholder="রুমে চ্যাট লিখো..."><button class="btn" onclick="sendChat()">পাঠাও</button><div id="chat"></div><button class="btn" onclick="openPage('room')">রুমে ঢুকো</button></div>
+<div class="card"><h3>🎁 রেফার + কয়েন - <span id="coins">0</span></h3><button class="btn" onclick="addCoin()">+৫০ কয়েন - প্রেডিকশন</button><button class="btn" onclick="addCoin()">ডেইলি বোনাস</button><button class="btn" onclick="openPage('refer')">রেফার পেজ</button></div>
+<div class="card"><h3>🎓 স্কুল</h3><button class="btn" onclick="openPage('school')">🏏 ক্রিকেট স্কুল</button><button class="btn" onclick="openPage('school')">⚽ ফুটবল স্কুল</button><button class="btn" onclick="openPage('school')">কুইজ</button></div>
+<div class="card"><h3>🎮 গেম</h3><button class="btn" onclick="openPage('game')">🎰 স্লট</button><button class="btn" onclick="openPage('game')">🎡 স্পিন</button><button class="btn" onclick="openPage('game')">❓ কুইজ</button><button class="btn" onclick="openPage('game')">🔮 প্রেডিকশন</button></div>
+<div class="card"><h3>👥 ফ্রেন্ড</h3><button class="btn" onclick="openPage('friend')">ফ্রেন্ড অ্যাড করো</button></div>
 </div>
 
-<div class="card">
-<h3>📰 TOP NEWS - লাইভ</h3>
-<div id="news">নিউজ লোড হচ্ছে...</div>
-</div>
+<!-- OTHER PAGES -->
+<div id="live" class="page"><div class="card"><h3>📺 সব লাইভ ম্যাচ</h3><div id="live2"></div><button class="btn" onclick="goHome()">⬅ হোমে যাও</button></div></div>
+<div id="school" class="page"><div class="card"><h3>🎓 স্কুল</h3><p>🏏 ক্রিকেট স্কুল - ব্যাটিং, বোলিং, ফিল্ডিং ভিডিও</p><p>⚽ ফুটবল স্কুল - ড্রিবলিং, পাস, শুটিং</p><p>📚 ভিডিও - লাইভ ক্লাস - কুইজ - PDF - সার্টিফিকেট</p><button class="btn" onclick="alert('ভিডিও ক্লাস শীঘ্রই আসবে')">ভিডিও দেখো</button><button class="btn" onclick="goHome()">⬅ হোম</button></div></div>
+<div id="room" class="page"><div class="card"><h3>🏠 রুম</h3><input id="roomInput" placeholder="রুমে লিখো..."><button class="btn" onclick="sendRoom()">পাঠাও</button><div id="roomChat"></div><button class="btn" onclick="goHome()">⬅ হোম</button></div></div>
+<div id="game" class="page"><div class="card"><h3>🎮 গেম</h3><button class="btn" onclick="playGame('স্লট - তুমি জিতছো ১০ কয়েন!')">🎰 স্লট খেলো</button><button class="btn" onclick="playGame('স্পিন - তুমি জিতছো ২০ কয়েন!')">🎡 স্পিন করো</button><button class="btn" onclick="playGame('কুইজ - সঠিক উত্তর! +৩০ কয়েন')">❓ কুইজ</button><button class="btn" onclick="goHome()">⬅ হোম</button></div><div class="card"><div id="gameResult">গেম খেলো - কয়েন জিতো!</div></div></div>
+<div id="tournament" class="page"><div class="card"><h3>🏆 টুর্নামেন্ট</h3><p>BPL - চলতেছে | লা লিগা - চলতেছে | বিশ্বকাপ - সামনে</p><p>সিডিউল + টেবিল + টপ প্লেয়ার</p><button class="btn" onclick="goHome()">⬅ হোম</button></div></div>
+<div id="profile" class="page"><div class="card"><h3>👤 প্রোফাইল</h3><p>নাম: তোমার নাম</p><p>কয়েন: <span class="coinShow">0</span></p><p>ফেভারিট টিম: বাংলাদেশ</p><button class="btn" onclick="goHome()">⬅ হোম</button></div></div>
+<div id="friend" class="page"><div class="card"><h3>👥 ফ্রেন্ড</h3><input placeholder="ফ্রেন্ডের নাম লিখো..."><button class="btn" onclick="alert('ফ্রেন্ড রিকোয়েস্ট পাঠানো হইছে!')">অ্যাড ফ্রেন্ড</button><button class="btn" onclick="goHome()">⬅ হোম</button></div></div>
+<div id="refer" class="page"><div class="card"><h3>🎁 রেফার</h3><p>তোমার লিংক: https://mahmudsohel110y-del.github.io/cricfoot/</p><button class="btn" onclick="navigator.clipboard.writeText(location.href);alert('লিংক কপি হইছে!')">লিংক কপি করো</button><button class="btn" onclick="goHome()">⬅ হোম</button></div></div>
+<div id="settings" class="page"><div class="card"><h3>⚙️ সেটিং</h3><button class="btn" onclick="document.body.style.background='#222';document.body.style.color='white'">🌙 নাইট মোড</button><button class="btn" onclick="document.body.style.background='#f1f1f1';document.body.style.color='black'">☀️ ডে মোড</button><button class="btn" onclick="goHome()">⬅ হোম</button></div></div>
+<div id="search" class="page"><div class="card"><h3>🔍 সার্চ</h3><input placeholder="টিম / প্লেয়ার লিখো..." oninput="document.getElementById('searchRes').innerText='রেজাল্ট: '+this.value"><div id="searchRes"></div><button class="btn" onclick="goHome()">⬅ হোম</button></div></div>
+<div id="noti" class="page"><div class="card"><h3>🔔 নোটিফিকেশন</h3><p>গোল / উইকেট / ম্যাচ শুরু - অ্যালার্ম চালু</p><button class="btn" onclick="goHome()">⬅ হোম</button></div></div>
+<div id="men" class="page"><div class="card"><h3>👨 পুরুষ</h3><p>পুরুষ ক্রিকেট + ফুটবল লাইভ</p><button class="btn" onclick="goHome()">⬅ হোম</button></div></div>
+<div id="women" class="page"><div class="card"><h3>👩 মহিলা</h3><p>মহিলা ক্রিকেট + ফুটবল লাইভ</p><button class="btn" onclick="goHome()">⬅ হোম</button></div></div>
 
-<div class="card">
-<h3>🏆 পয়েন্ট টেবিল</h3>
-<p>BPL - খুলনা ১ নম্বর - লাইভ আপডেট হবে</p>
-<p>লা লিগা - BAR ১ নম্বর</p>
-</div>
-
-<div class="card">
-<h3>🔥 হট রুম</h3>
-<p>BAN ফ্যান রুম - <span id="viewers">0</span> জন দেখতেছে</p>
-<input id="chatInput" placeholder="রুমে চ্যাট লিখো...">
-<button class="btn" onclick="sendChat()">পাঠাও</button>
-<div id="chat"></div>
-</div>
-
-<div class="card">
-<h3>🎁 রেফার + কয়েন - <span id="coins">0</span></h3>
-<button class="btn" onclick="addCoin()">+৫০ কয়েন - প্রেডিকশন</button>
-<button class="btn" onclick="addCoin()">ডেইলি বোনাস</button>
-</div>
-
-<div class="card">
-<h3>🎓 স্কুল</h3>
-<p>🏏 ক্রিকেট স্কুল | ⚽ ফুটবল স্কুল | ভিডিও | কুইজ | PDF | সার্টিফিকেট</p>
-</div>
-
-<div class="card">
-<h3>🎮 গেম</h3>
-<p>🎰 স্লট | 🎡 স্পিন | ❓ কুইজ | 🔮 প্রেডিকশন | 👥 ফ্যান্টাসি | 🎁 লাকি বক্স</p>
-</div>
-
-<div style="height:70px"></div>
-<nav><span>🏠 হোম</span><span>📺 লাইভ</span><span style="font-size:28px">➕</span><span>🎓 স্কুল</span><span>💬 মেসেজ</span></nav>
+<nav><span onclick="goHome()">🏠<br>হোম</span><span onclick="openPage('live')">📺<br>লাইভ</span><span onclick="openPage('game')" style="font-size:28px">➕</span><span onclick="openPage('school')">🎓<br>স্কুল</span><span onclick="openPage('room')">💬<br>মেসেজ</span></nav>
 
 <script>
-let coins=0, viewers=1234;
-async function loadLive(){
-  document.getElementById('live').innerHTML='লোড হচ্ছে...';
-  try{
-    let r=await fetch('https://www.thesportsdb.com/api/v1/json/3/livescore.php?l=4328&s=Soccer');
-    let j=await r.json();
-    let ev=j.events||[];
-    if(ev.length==0){ document.getElementById('live').innerHTML='এখন কোনো লাইভ ম্যাচ নাই - ১০ সেকেন্ড পর আবার চেক হচ্ছে...'; }
-    else{
-      document.getElementById('live').innerHTML=ev.slice(0,5).map(e=>`<p>🔴 ${e.strEvent} - ${e.intHomeScore||0} - ${e.intAwayScore||0} <br>👁️ ${viewers} জন দেখতেছে <button class="btn">দেখো</button></p>`).join('');
-    }
-    let rn=await fetch('https://www.thesportsdb.com/api/v1/json/3/search_all_teams.php?l=English%20Premier%20League');
-    let jn=await rn.json();
-    document.getElementById('news').innerHTML=(jn.teams||[]).slice(0,5).map(t=>`<p>• ${t.strTeam}</p>`).join('');
-  }catch(e){ document.getElementById('live').innerHTML='নেট চেক করো - আবার চেষ্টা হচ্ছে...'; }
-  document.getElementById('viewers').innerText=viewers;
-}
-function addCoin(){ coins+=50; document.getElementById('coins').innerText=coins; alert('প্রেডিকশন +৫০ কয়েন!'); }
-function sendChat(){ let v=document.getElementById('chatInput').value; if(!v) return; document.getElementById('chat').innerHTML+=`<p>তুমি: ${v}</p>`; document.getElementById('chatInput').value=''; }
-function show(t){ alert(t+' - লাইভ ফিল্টার'); loadLive(); }
-loadLive();
-setInterval(loadLive,10000);
-setInterval(()=>{ viewers++; document.getElementById('viewers').innerText=viewers; },5000);
-</script>
-</body>
-</html>
+let coins=parseInt(localStorage.getItem('coins')||'0'); let viewers=1252;
+function updateCoins(){document.getElementById('
